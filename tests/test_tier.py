@@ -78,6 +78,12 @@ class TestTier(unittest.TestCase):
         self.assertEqual(tier.classe("HGLG11", "Tijolo", "Multicategoria"), "Logística")
         self.assertEqual(tier.classe("ABCD11", "Tijolo", "Escritórios"), "Lajes e renda urbana")
         self.assertEqual(tier.classe("MXRF11", "Papel", "Logística"), "Papel (CRI/CRA)")
+        self.assertEqual(tier.classe("BPML11", "Tijolo", "Multicategoria", "BTGP SHOPPINGS FII"), "Shoppings")
+        self.assertEqual(tier.classe("PLAG11", "Tijolo", "Outros", "PATRIA AGRO FII RL"), "Agro")
+        self.assertEqual(tier.classe("ABCD11", "Tijolo", "Residencial"), "Residencial")
+        self.assertEqual(tier.classe("ABCD11", "Desenvolvimento", "Residencial"), "Desenvolvimento")
+        self.assertEqual(tier.classe("ABCD11", "Híbrido", "Multicategoria", "X FII"), "Multiestratégia")
+        self.assertEqual(tier.classe("ABCD11", "Tijolo", "Outros", None), "Outros")
 
     def test_anexar_sem_trimestral(self):
         t = pd.DataFrame([{**BOM, "raiz": "BOAS", "nome": "KINEA X", "segmento_declarado": "Logística",

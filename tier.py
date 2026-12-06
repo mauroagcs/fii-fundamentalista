@@ -46,7 +46,13 @@ GESTORA_OK_TICKER = {"VISC"}
 CLASSE_POR_SEGMENTO = {"Logística": "Logística", "Escritórios": "Lajes e renda urbana",
                        "Lajes Corporativas": "Lajes e renda urbana", "Varejo": "Lajes e renda urbana",
                        "Hospital": "Lajes e renda urbana", "Shoppings": "Shoppings",
-                       "Residencial": "Outros", "Hotel": "Outros"}
+                       "Residencial": "Residencial", "Hotel": "Hotel"}
+# Rótulo de o_que_e() -> categoria, para os fundos que não caíram em nenhuma das de cima.
+CLASSE_POR_ROTULO = {"Shopping": "Shoppings", "Logística": "Logística", "Lajes": "Lajes e renda urbana",
+                     "Renda urbana": "Lajes e renda urbana", "Educacional": "Lajes e renda urbana",
+                     "Residencial": "Residencial", "Hotel": "Hotel", "Agro": "Agro",
+                     "Desenvolvimento": "Desenvolvimento", "Desenvolvimento residencial": "Desenvolvimento",
+                     "Multiestratégia": "Multiestratégia", "Híbrido": "Multiestratégia", "Recebíveis": "Multiestratégia"}
 CLASSE_POR_TICKER = {  # fundos "Multicategoria"/"Outros" que os vídeos classificam
     "HGLG": "Logística", "BTLG": "Logística", "KNRI": "Logística", "GGRC": "Logística", "ALZR": "Lajes e renda urbana",
     "HGRU": "Lajes e renda urbana", "TRXF": "Lajes e renda urbana", "JSRE": "Lajes e renda urbana",
@@ -99,14 +105,15 @@ def gestora(ticker: str, nome) -> str | None:
     return None
 
 
-def classe(ticker: str, tipo, segmento_declarado) -> str:
+def classe(ticker: str, tipo, segmento_declarado, nome=None) -> str:
     if tipo == "Papel":
         return "Papel (CRI/CRA)"
     if tipo == "FoF":
         return "Fundo de fundos"
     if tipo == "Desenvolvimento":
-        return "Outros"
-    return CLASSE_POR_TICKER.get(ticker[:4]) or CLASSE_POR_SEGMENTO.get(segmento_declarado, "Outros")
+        return "Desenvolvimento"
+    c = CLASSE_POR_TICKER.get(ticker[:4]) or CLASSE_POR_SEGMENTO.get(segmento_declarado)
+    return c or CLASSE_POR_ROTULO.get(o_que_e(ticker, nome, tipo, segmento_declarado), "Outros")
 
 
 # O que é cada fundo do segmento "Outros", pelo nome e pelo segmento declarado (primeira regra que bate).
@@ -280,8 +287,8 @@ def anexar(t: pd.DataFrame, trimestral: pd.DataFrame) -> pd.DataFrame:
     t["idade_anos"] = (pd.Timestamp.today() - inicio).dt.days / 365.25
     t["giro_3a"] = t["vendas_imoveis_3a"] / t["ativo_cvm"] * 100
     t["gestora"] = [gestora(a, b) for a, b in zip(t["ticker"], t["nome"])]
-    t["classe"] = [classe(a, b, c) for a, b, c in zip(t["ticker"], t["tipo"], t["segmento_declarado"])]
-    t["segmento_txt"] = [o_que_e(a, b, c, d) if cl == "Outros" else cl for a, b, c, d, cl in
+    t["classe"] = [classe(a, b, c, d) for a, b, c, d in zip(t["ticker"], t["tipo"], t["segmento_declarado"], t["nome"])]
+    t["segmento_txt"] = [o_que_e(a, b, c, d) if cl in ("Outros", "Desenvolvimento") else cl for a, b, c, d, cl in
                           zip(t["ticker"], t["nome"], t["tipo"], t["segmento_declarado"], t["classe"])]
     t["mono"] = [concentracao(a, b if _num(b) != 0 else np.nan) for a, b in zip(t["n_imoveis"], t["maior_receita"])]
     av = pd.DataFrame([avaliar(r) for r in t.to_dict("records")], index=t.index)

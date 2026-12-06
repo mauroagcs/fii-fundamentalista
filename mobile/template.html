@@ -145,7 +145,7 @@ function abrir(t) {
       ${n("Imóveis vendidos em 3 anos", br(f.n_vendas_3a ?? 0, 0))}${n("VP por cota em 3 anos", br(f.var_vp_3a, 1, "%"))}
       ${n("Ativo em imóveis / papel / FIIs", br(f.pct_imoveis, 0) + " / " + br(f.pct_papel, 0) + " / " + br(f.pct_cotas_fii, 0) + "%")}
     </dl>
-    <p class="fonte">${esc(f.segmento_txt || f.classe)}${f.classe === "Outros" ? " (segmento Outros)" : ""}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
+    <p class="fonte">${esc(f.segmento_txt || f.classe)}${f.segmento_txt && f.segmento_txt !== f.classe ? ` (segmento ${esc(f.classe)})` : ""}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
       Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p></div>`);
   history.pushState({d: t}, "");
 }
@@ -159,7 +159,7 @@ function sobre() {
   <p><b>Tier 1</b> gabaritou. <b>Tier 2</b> falhou em 1–2 itens, <b>Tier 3</b> em 3–4. <b>Tier 4</b> falhou em mais, ou tem risco grave (alavancagem acima de 20%, ou 30% em shoppings, fundo fechado, sem liquidez, liquidação, monoinquilino com contrato perto do fim).</p>
   <p>Em <b>shoppings</b> o rigor é menor: alavancagem de 20–30% conta como uma falha, e ter cotas de outros FIIs de shopping não é mistura.</p>
   <p><b>Peso na carteira</b>, dentro de cada segmento: X no Tier 1, X/2 no Tier 2, X/3 no Tier 3 e algo como 1,5% no Tier 4.</p>
-  <p>Taxa de administração não entra (o mercado já precifica). Papel e FoF ainda não têm tier.</p>
+  <p>Taxa de administração não entra (o mercado já precifica). Papel e FoF ainda não têm tier. Em agro e hotel o checklist vale com ressalva: ainda não foi conferido com uma lista do Holder.</p>
   <p class="fonte">Comparado com as listas do Holder de logística, lajes e shoppings: tier exato em 52 de 65 fundos, nenhum a mais de um tier de distância.</p></div>`);
   history.pushState({d: "sobre"}, "");
 }

@@ -32,6 +32,7 @@ propósito claro (sem misturar imóveis com CRI e cotas de outros FIIs).
 - Peso na carteira, dentro de cada segmento: **X** no Tier 1, **X/2** no Tier 2, **X/3** no Tier 3 e
   algo como **1,5%** no Tier 4. Mais fundos bons por segmento reduzem o risco específico.
 - Fundos de papel (CRI) e FoF ficam sem tier: o método para recebíveis ainda não foi coberto.
+- Em agro e hotel o checklist vale com ressalva: ainda não foi conferido com uma lista do Holder.
 
 Comparado com as listas do Holder de logística, lajes e shoppings, a fórmula acerta o tier exato de 52 de 65 fundos,
 e nenhum fica a mais de um tier de distância.
@@ -65,8 +66,9 @@ def screener(t: pd.DataFrame) -> None:
     st.header("🏢 Screener de FIIs")
     c1, c2, c3, c4 = st.columns(4)
     classes = c1.multiselect("Segmento", sorted(t["classe"].dropna().unique()),
-                             help="Como o Holder agrupa a carteira: lajes (com renda urbana), logística, "
-                                  "shoppings e papel.")
+                             help="Como o Holder agrupa a carteira: lajes (com renda urbana), logística, shoppings, "
+                                  "papel e fundos de fundos, mais residencial, agro, hotel, desenvolvimento "
+                                  "e multiestratégia.")
     tier_max = c2.selectbox("Tier até", [1, 2, 3, 4, "Todos"], index=1,
                             help="Tier 1 = prateleira de cima. 'Todos' inclui papel e FoF, que não têm tier.")
     liq = c3.number_input("Liquidez mínima (R$ mil/dia)", 0, 100_000, 500, step=250)

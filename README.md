@@ -64,7 +64,11 @@ mistura com CRI no passado), XPLG, RBRP e TJKB (Tier 2; ele vê conflito e tese 
 alguns "não teria" que a fórmula põe no Tier 3 (BTLG, ALZR, VILG, RECT, FIIP) e o FIIB, monoimóvel que ele aceita. No vídeo de método ele
 mesmo diz que o BTLG caberia no Tier 3.
 
-**Segmento (Holder)**: lajes e renda urbana, logística, shoppings, papel, fundo de fundos e outros.
+**Segmento (Holder)**: lajes e renda urbana, logística, shoppings, papel, fundo de fundos, multiestratégia,
+residencial, desenvolvimento, agro, hotel e outros. Fundos que se declaram "Multicategoria" ou "Outros" vão
+para o segmento indicado pelo nome (BPML11 "BTGP Shoppings" → Shoppings, PLAG11 "Pátria Agro" → Agro).
+O Tier vale para todos os fundos de tijolo; em agro e hotel o checklist ainda não foi calibrado com o Holder,
+e desenvolvimento fica sempre no Tier 4.
 Vem do segmento declarado à CVM, corrigido à mão para os fundos "Multicategoria" dos vídeos
 (HGLG, KNRI, BTLG e GGRC em logística; HGRU e ALZR em lajes e renda urbana).
 
