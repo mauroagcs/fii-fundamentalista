@@ -109,6 +109,34 @@ def classe(ticker: str, tipo, segmento_declarado) -> str:
     return CLASSE_POR_TICKER.get(ticker[:4]) or CLASSE_POR_SEGMENTO.get(segmento_declarado, "Outros")
 
 
+# O que é cada fundo do segmento "Outros", pelo nome e pelo segmento declarado (primeira regra que bate).
+OUTROS_POR_NOME = [
+    (("FIAGRO", " AGRO ", "TERRAS", "FAZENDA", "LAVOURA", "TERRAX", "RURAL"), "Agro"),
+    (("ENERGIA",), "Energia"), (("HOTE",), "Hotel"), (("EDUCA", "ANHANGUERA"), "Educacional"),
+    (("CEMIT",), "Cemitérios"), (("SHOPPING", "MALL", "SHOP "), "Shopping"), (("LOGIST", "LOGÍST", " LOG "), "Logística"),
+    (("LAJES", "OFFICE", "CORPORATIV", "FARIA LIM", "TORRE"), "Lajes"),
+    (("RENDA URB", "IMÓVEIS URBANOS"), "Renda urbana"),
+    (("RESIDEN", "LIVING", "HOUSI", "LOFT", "YUCA", "LUGGO", "FOR YOU", "UNIDADES AUTONOMAS"), "Residencial"),
+    (("RECEB", "CREDITO", "CRÉDITO"), "Recebíveis"),
+]
+OUTROS_POR_TICKER = {"RURA": "Agro"}
+OUTROS_POR_SEGMENTO = {"Residencial": "Residencial", "Hotel": "Hotel", "Multicategoria": "Multiestratégia",
+                       "Híbrido": "Híbrido", "Títulos e Val. Mob.": "Títulos e valores mobiliários"}
+
+
+def o_que_e(ticker: str, nome, tipo, segmento_declarado) -> str:
+    """Rótulo exibido no lugar de "Outros": desenvolvimento, residencial, agro, hotel..."""
+    if tipo == "Desenvolvimento":
+        return "Desenvolvimento residencial" if segmento_declarado == "Residencial" else "Desenvolvimento"
+    if ticker[:4] in OUTROS_POR_TICKER:
+        return OUTROS_POR_TICKER[ticker[:4]]
+    n = f" {nome} ".upper() if isinstance(nome, str) else ""
+    for chaves, rotulo in OUTROS_POR_NOME:
+        if any(c in n for c in chaves):
+            return rotulo
+    return OUTROS_POR_SEGMENTO.get(segmento_declarado, "Outros")
+
+
 def _num(v) -> float:
     try:
         v = float(v)
@@ -253,6 +281,8 @@ def anexar(t: pd.DataFrame, trimestral: pd.DataFrame) -> pd.DataFrame:
     t["giro_3a"] = t["vendas_imoveis_3a"] / t["ativo_cvm"] * 100
     t["gestora"] = [gestora(a, b) for a, b in zip(t["ticker"], t["nome"])]
     t["classe"] = [classe(a, b, c) for a, b, c in zip(t["ticker"], t["tipo"], t["segmento_declarado"])]
+    t["segmento_txt"] = [o_que_e(a, b, c, d) if cl == "Outros" else cl for a, b, c, d, cl in
+                          zip(t["ticker"], t["nome"], t["tipo"], t["segmento_declarado"], t["classe"])]
     t["mono"] = [concentracao(a, b if _num(b) != 0 else np.nan) for a, b in zip(t["n_imoveis"], t["maior_receita"])]
     av = pd.DataFrame([avaliar(r) for r in t.to_dict("records")], index=t.index)
     return pd.concat([t, av], axis=1)

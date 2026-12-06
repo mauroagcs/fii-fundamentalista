@@ -100,7 +100,7 @@ const TIER_TXT = {1: "Tier 1 · prateleira de cima", 2: "Tier 2", 3: "Tier 3", 4
 const card = (f, comTier) => `<div class="card" data-t="${f.ticker}" style="${cor(f.h_tier)}" tabindex="0">
   <div class="l1"><span class="tk">${f.ticker}${comTier ? `<span class="chip tn">${f.h_tier ? "T" + f.h_tier : "—"}</span>` : ""}${f.mono ? '<span class="chip mono">mono</span>' : ""}${f.h_alerta ? " ⚠️" : ""}</span>
     <span class="dy num"><small>DY</small>${br(f.dy, 1, "%")}</span></div>
-  <div class="l2"><span class="esq">${esc(f.classe)}, ${esc(f.gestora || "gestora não identificada")}</span><span class="num">P/VP ${br(f.pvp)}</span></div>
+  <div class="l2"><span class="esq">${esc(f.segmento_txt || f.classe)}, ${esc(f.gestora || "gestora não identificada")}</span><span class="num">P/VP ${br(f.pvp)}</span></div>
   <div class="l3 num">R$ ${cmp(f.valor_mercado)} de mercado, R$ ${cmp(f.liquidez)} por dia</div></div>`;
 
 function render() {
@@ -145,7 +145,7 @@ function abrir(t) {
       ${n("Imóveis vendidos em 3 anos", br(f.n_vendas_3a ?? 0, 0))}${n("VP por cota em 3 anos", br(f.var_vp_3a, 1, "%"))}
       ${n("Ativo em imóveis / papel / FIIs", br(f.pct_imoveis, 0) + " / " + br(f.pct_papel, 0) + " / " + br(f.pct_cotas_fii, 0) + "%")}
     </dl>
-    <p class="fonte">${esc(f.classe)}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
+    <p class="fonte">${esc(f.segmento_txt || f.classe)}${f.classe === "Outros" ? " (segmento Outros)" : ""}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
       Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p></div>`);
   history.pushState({d: t}, "");
 }

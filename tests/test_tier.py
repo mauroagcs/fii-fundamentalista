@@ -98,5 +98,14 @@ class TestMono(unittest.TestCase):
         self.assertIsNone(tier.concentracao(float("nan"), float("nan")))
 
 
+
+class TestOQueE(unittest.TestCase):
+    def test_rotulo_do_segmento_outros(self):
+        self.assertEqual(tier.o_que_e("XX11", "X", "Desenvolvimento", "Residencial"), "Desenvolvimento residencial")
+        self.assertEqual(tier.o_que_e("XX11", "PATRIA AGRO FII", "Tijolo", "Outros"), "Agro")
+        self.assertEqual(tier.o_que_e("XX11", "ZAGROS MULTIESTRATÉGIA FII", "Híbrido", "Multicategoria"), "Multiestratégia")
+        self.assertEqual(tier.o_que_e("XX11", "BTG HOTEIS FII", "Tijolo", "Hotel"), "Hotel")
+        self.assertEqual(tier.o_que_e("XX11", None, "Tijolo", "Outros"), "Outros")
+
 if __name__ == "__main__":
     unittest.main()

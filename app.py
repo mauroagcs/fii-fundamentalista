@@ -13,7 +13,7 @@ import tier
 st.set_page_config(page_title="FII Fundamentalista", page_icon="🏢", layout="wide")
 
 COLUNAS = {
-    "ticker": "FII", "h_tier": "Tier", "classe": "Segmento", "gestora": "Gestora", "cotacao": "Cotação",
+    "ticker": "FII", "h_tier": "Tier", "segmento_txt": "Segmento", "gestora": "Gestora", "cotacao": "Cotação",
     "dy": "DY 12m (%)", "pvp": "P/VP", "alavancagem": "Alavancagem (%)", "vacancia": "Vacância (%)",
     "n_imoveis": "Imóveis", "idade_anos": "Anos", "liquidez": "Liquidez (R$)", "valor_mercado": "Valor de mercado (R$)",
 }
@@ -96,7 +96,7 @@ def ficha(t: pd.DataFrame) -> None:
         return
     r = t.set_index("ticker").loc[tk]
     st.subheader(f"{tk} — {r.get('nome') or ''}")
-    st.caption(f"{r.get('tipo')} · {r.get('classe')} · gestora {r.get('gestora') or '?'} · "
+    st.caption(f"{r.get('tipo')} · {r.get('segmento_txt')} · gestora {r.get('gestora') or '?'} · "
                f"administrador {r.get('administrador') or '?'}")
     a, b, c, d, e = st.columns(5)
     a.metric("Cotação", "R$ " + br(r["cotacao"]))
