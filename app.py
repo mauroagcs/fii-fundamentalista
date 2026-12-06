@@ -24,14 +24,16 @@ gestora ilibada e especializada, imóveis com baixa vacância, diversificação,
 propósito claro (sem misturar imóveis com CRI e cotas de outros FIIs).
 
 - **Tier 1** gabaritou o checklist · **Tier 2** falhou em 1–2 itens · **Tier 3** em 3–4 ·
-  **Tier 4** em mais, ou tem um risco grave (alavancagem acima de 20%, fundo fechado, sem liquidez,
+  **Tier 4** em mais, ou tem um risco grave (alavancagem acima de 20%, ou 30% em shoppings, fundo fechado, sem liquidez,
   liquidação, monoinquilino com contrato perto do fim).
-- Monoimóvel fica no máximo no Tier 3. Taxa de administração não entra: o mercado já precifica.
+- Monoimóvel (ou fundo de até 3 imóveis) vai para o Tier 4: "tem que querer muito", só dentro de uma minicarteira.
+- Em shoppings o rigor é menor: alavancagem de 20–30% conta como uma falha, e ter cotas de outros FIIs de shopping não é mistura.
+- Taxa de administração não entra: o mercado já precifica.
 - Peso na carteira, dentro de cada segmento: **X** no Tier 1, **X/2** no Tier 2, **X/3** no Tier 3 e
   algo como **1,5%** no Tier 4. Mais fundos bons por segmento reduzem o risco específico.
 - Fundos de papel (CRI) e FoF ficam sem tier: o método para recebíveis ainda não foi coberto.
 
-Comparado com as listas do Holder de logística e lajes, a fórmula acerta o tier exato de 36 de 48 fundos,
+Comparado com as listas do Holder de logística, lajes e shoppings, a fórmula acerta o tier exato de 52 de 65 fundos,
 e nenhum fica a mais de um tier de distância.
 """
 

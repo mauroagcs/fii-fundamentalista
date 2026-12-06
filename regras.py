@@ -99,10 +99,19 @@ def _cv(s: pd.Series) -> float:
     return float((s.quantile(0.75) - s.quantile(0.25)) / s.median())
 
 
+# Tickers trocados: o ISIN na CVM continua com a raiz antiga. O ticker antigo some da tabela.
+RAIZ_CVM = {"PMLL": "MALL"}  # Genial Malls virou Pátria Malls
+
+
+def raiz_cvm(ticker: str) -> str:
+    return RAIZ_CVM.get(ticker[:4], ticker[:4])
+
+
 def montar_tabela(mercado: pd.DataFrame, historico: pd.DataFrame) -> pd.DataFrame:
     """Junta a tabela do Fundamentus com as métricas da CVM (pela raiz do ticker)."""
     m = mercado.copy()
-    m["raiz"] = m["ticker"].str[:4]
+    m = m[~m["ticker"].str[:4].isin(RAIZ_CVM.values())]
+    m["raiz"] = m["ticker"].map(raiz_cvm)
     if historico.empty:
         return m
     mets = pd.DataFrame([{"raiz": r, **metricas(g)} for r, g in historico.groupby("raiz")])

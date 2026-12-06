@@ -34,19 +34,19 @@ se declaram "Multicategoria" mesmo sendo de um setor só (HGLG11, BTLG11).
 ## Tier Holder (🎚️)
 
 Checklist do método das "prateleiras" do Holder (vídeos de como montar a carteira de FIIs e dos
-rankings de logística e de lajes) virado fórmula, em `tier.py`. Vale para fundos de tijolo; papel
+rankings de logística, lajes e shoppings) virado fórmula, em `tier.py`. Vale para fundos de tijolo; papel
 e FoF ficam sem tier até o método de recebíveis ser coberto.
 
 | Item | Passa | Falha |
 |---|---|---|
-| Alavancagem (passivo − rendimentos a distribuir, % do ativo) | ≤ 10% (ou ≤ 20% em fundo ≥ R$ 3 bi com ≥ 20 imóveis) | 10–20%: meia falha · > 20%: Tier 4 |
+| Alavancagem (passivo − rendimentos a distribuir, % do ativo) | ≤ 10% (ou ≤ 20% em fundo ≥ R$ 3 bi com ≥ 20 imóveis) | 10–20%: meia falha · > 20%: Tier 4 (em shoppings, 20–30% é uma falha) |
 | Histórico | ≥ 5 anos | |
-| Giro da carteira (vendas de imóveis em 3 anos) | ≤ 5% do ativo | > 5%; vale 2 se vendeu ≥ 5 imóveis (giro como estratégia) |
-| Gestora | lista de referência em `GESTORAS_REFERENCIA` | fora da lista ou com conflito apontado nos vídeos (BTG, XP, Vinci) |
-| Vacância (por imóvel, ponderada pela receita) | ≤ 10% | > 20% vale 2 |
-| Diversificação | ≥ 5 imóveis e o maior ≤ 35% da receita | monoimóvel (ou maior ≥ 45%): no máximo Tier 3 |
+| Giro da carteira (vendas de imóveis em 3 anos) | ≤ 5% do ativo | > 5%; vale 2 se vendeu ≥ 5 imóveis, ou ≥ 10 imóveis/participações em qualquer % (giro como estratégia) |
+| Gestora | lista de referência em `GESTORAS_REFERENCIA` | fora da lista ou com conflito apontado nos vídeos (BTG, XP, Vinci; exceção: VISC11) |
+| Vacância (por imóvel, ponderada pela receita) | ≤ 10% | > 20% vale 2 · vacância ≥ 80% em fundo com DY ≥ 5% é ignorada (o administrador informou a ocupação) |
+| Diversificação | ≥ 5 imóveis e o maior ≤ 35% da receita | monoimóvel (ou maior ≥ 45%) ou até 3 imóveis: Tier 4 ("tem que querer muito") |
 | Porte | valor de mercado ≥ R$ 400 mi | |
-| Propósito claro | CRI + cotas de FIIs ≤ 20% do ativo | |
+| Propósito claro | CRI + cotas de FIIs ≤ 20% do ativo (em shoppings só CRI: cotas de outros FIIs de shopping são participação em shopping) | |
 
 **Tier 1** gabarita · **Tier 2** até 2 pontos de falha · **Tier 3** até 4 · **Tier 4** mais que isso
 ou risco grave: alavancagem > 20%, menos de 200 cotistas, liquidez < R$ 50 mil/dia, fundo de
@@ -57,10 +57,11 @@ Peso sugerido pelo Holder dentro de cada segmento: X no Tier 1, X/2 no Tier 2, X
 algo como 1,5% no Tier 4.
 
 **Calibração** contra as listas dele (hold eterno = 1, sim/respeitável = 2, dá para ter/decente = 3,
-risco no limite e "não teria" = 4): tier exato em 36 de 48 fundos; nenhum a mais de um tier.
-As diferenças são subjetivas: PVBI (Tier 2 pela vacância de 14%), JSRE (Tier 1; ele desconta a
+risco no limite/tem que querer muito e "não teria" = 4): tier exato em 52 de 65 fundos; nenhum a
+mais de um tier. Nos shoppings só HGBS (Tier 2 pela dívida recente de 21%, que ele mesmo critica) e
+AJFI (Tier 3; ele o põe no radar) diferem. As outras diferenças são subjetivas: PVBI (Tier 2 pela vacância de 14%), JSRE (Tier 1; ele desconta a
 mistura com CRI no passado), XPLG, RBRP e TJKB (Tier 2; ele vê conflito e tese de turnaround) e
-vários "não teria" que a fórmula põe no Tier 3, como BTLG, ALZR e VILG. No vídeo de método ele
+alguns "não teria" que a fórmula põe no Tier 3 (BTLG, ALZR, VILG, RECT, FIIP) e o FIIB, monoimóvel que ele aceita. No vídeo de método ele
 mesmo diz que o BTLG caberia no Tier 3.
 
 **Segmento (Holder)**: lajes e renda urbana, logística, shoppings, papel, fundo de fundos e outros.

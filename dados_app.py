@@ -20,4 +20,4 @@ def historico_do(ticker: str) -> pd.DataFrame:
     h = db.ler_historico()
     if h.empty:
         return h
-    return regras._serie_principal(h[h["raiz"] == ticker[:4]])
+    return regras._serie_principal(h[h["raiz"] == regras.raiz_cvm(ticker)])

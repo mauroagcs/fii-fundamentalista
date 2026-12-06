@@ -34,8 +34,21 @@ class TestTier(unittest.TestCase):
         self.assertEqual(tier_de(alavancagem=23)["h_tier"], 4)  # acima de 20%: risco no limite
         self.assertIn("não logo de cara", " ".join(tier_de(alavancagem=35)["h_falhas"]))
 
-    def test_monoimovel_no_maximo_tier_3(self):
-        self.assertEqual(tier_de(n_imoveis=1, maior_receita=100)["h_tier"], 3)
+    def test_monoimovel_e_quase_mono_vao_para_tier_4(self):
+        self.assertEqual(tier_de(n_imoveis=1, maior_receita=100)["h_tier"], 4)  # "tem que querer muito"
+        self.assertEqual(tier_de(n_imoveis=3, maior_receita=30)["h_tier"], 4)
+        self.assertEqual(tier_de(n_imoveis=4, maior_receita=30)["h_tier"], 2)
+
+    def test_shoppings_menos_rigor(self):
+        sh = dict(classe="Shoppings")
+        self.assertEqual(tier_de(alavancagem=22, **sh)["h_tier"], 2)  # no limite, mas não grave
+        self.assertEqual(tier_de(alavancagem=33, **sh)["h_tier"], 4)
+        self.assertEqual(tier_de(pct_cotas_fii=25, **sh)["h_tier"], 1)  # cotas de FIIs de shopping não é mistura
+        self.assertEqual(tier_de(pct_cotas_fii=25)["h_tier"], 2)
+        self.assertEqual(tier.avaliar({**BOM, **sh, "ticker": "VISC11", "gestora": "Vinci"})["h_tier"], 1)
+
+    def test_muitas_vendas_e_giro_mesmo_com_pouco_ativo(self):
+        self.assertEqual(tier_de(giro_3a=1.5, n_vendas_3a=10)["h_pontos"], 2)
 
     def test_giro_como_estrategia_pesa_dobrado(self):
         um = tier_de(giro_3a=8, n_vendas_3a=2)["h_falhas"]

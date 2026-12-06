@@ -1,6 +1,6 @@
 """Tier Holder para FIIs: o checklist do método das "prateleiras" virado fórmula.
 
-Método (vídeos do Holder sobre carteira de FIIs, logística e lajes): um bom FII de tijolo tem
+Método (vídeos do Holder sobre carteira de FIIs, logística, lajes e shoppings): um bom FII de tijolo tem
 1. pouca alavancagem (ideal zero; até 20% do ativo é aceitável; 30% ou mais "é um não logo de cara");
 2. histórico de mais de 5 anos;
 3. baixo giro da carteira (não fica vendendo imóvel para distribuir ganho de capital);
@@ -27,7 +27,7 @@ GESTORA_POR_NOME = [
     ("ZAGROS", "Zagros (ex-GGR)"), ("HEDGE", "Hedge"), ("CAPITANIA", "Capitânia"), ("CAPITÂNIA", "Capitânia"),
     ("HSI", "HSI"), ("MAUÁ", "Mauá"), ("GUARDIAN", "Guardian"), ("TELLUS", "Tellus"), ("BRC ", "BR Capital"),
     ("TJK", "BR Capital"), ("BTGP", "BTG Pactual"), ("BTG", "BTG Pactual"), ("BRPR", "BTG Pactual"),
-    ("BC FUND", "BTG Pactual"), ("XP ", "XP"), ("VINCI", "Vinci"), ("ALIANZA", "Alianza"), ("TRX", "TRX"),
+    ("BC FUND", "BTG Pactual"), ("XP ", "XP"), ("BB ", "BB Asset"), ("LEGATUS", "Legatus"), ("VINCI", "Vinci"), ("ALIANZA", "Alianza"), ("TRX", "TRX"),
 ]
 GESTORA_POR_TICKER = {"HGLG": "Pátria", "HGRE": "Pátria", "HGRU": "Pátria", "HGPO": "Pátria", "RBRP": "Pátria",
                       "RBRL": "Pátria", "TOPP": "Pátria", "GGRC": "Zagros (ex-GGR)", "TRBL": "Tellus",
@@ -38,6 +38,9 @@ GESTORA_POR_TICKER = {"HGLG": "Pátria", "HGRE": "Pátria", "HGRU": "Pátria", "
 # estruturação na mesma casa) ou de quem "não é fã" (Vinci), e as que não estão na lista.
 GESTORAS_REFERENCIA = {"Kinea", "Pátria", "Bresco", "Rio Bravo", "Safra", "Zagros (ex-GGR)", "Hedge",
                        "Capitânia", "HSI", "Mauá", "Guardian", "Tellus", "BR Capital"}
+# Exceções que ele faz fundo a fundo: o VISC11 é o único da Vinci de que ele gosta ("fundo índice" de
+# shoppings, que vai de carona nos administradores).
+GESTORA_OK_TICKER = {"VISC"}
 
 # Segmento como o Holder agrupa a carteira: renda urbana entra junto com lajes.
 CLASSE_POR_SEGMENTO = {"Logística": "Logística", "Escritórios": "Lajes e renda urbana",
@@ -74,7 +77,10 @@ HISTORICO_ANOS = 5
 GIRO_MAX = 5.0          # vendas de imóveis em 3 anos, % do ativo
 VACANCIA_MAX = 10.0
 MIN_IMOVEIS, MAIOR_IMOVEL_MAX, MONOIMOVEL = 5, 35.0, 45.0
+QUASE_MONO = 3
 VENDAS_DNA = 5          # nº de imóveis vendidos em 3 anos que caracteriza giro como estratégia
+VENDAS_MUITAS = 10      # vendeu 10+ participações em 3 anos: giro é DNA mesmo com % pequena do ativo (XPML)
+VACANCIA_OCUPACAO = 80.0  # vacância acima disso num fundo que paga renda normal é a ocupação informada no lugar
 PORTE_MIN = 400e6
 GRANDE, GRANDE_IMOVEIS = 3e9, 20   # fundo grande e pulverizado tolera alavancagem de 10–20%
 COTISTAS_MIN, LIQUIDEZ_MIN = 200, 50e3
@@ -122,10 +128,15 @@ def avaliar(r: dict) -> dict:
 
     # 1. alavancagem (dívida = recebíveis securitizados + imóveis comprados a prazo)
     div = _num(r.get("alavancagem"))
+    shopping = r.get("classe") == "Shoppings"
     if np.isnan(div):
         falhas.append(("Alavancagem sem dado", 0.5))
     elif div >= DIVIDA_FORA:
         grave.append(f"Alavancagem de {div:.0f}% do ativo (≥ 30% é um não logo de cara)")
+    elif div > DIVIDA_LIMITE and shopping:
+        # em shoppings ele pede menos rigor ("não se apegue muito a essa alavancagem"): HSML com 22% é
+        # "o limite" e ainda fica em decente; HGBS com dívida recente segue hold eterno
+        falhas.append((f"Alavancagem de {div:.0f}% do ativo (no limite)", 1))
     elif div > DIVIDA_LIMITE:
         grave.append(f"Alavancagem de {div:.0f}% do ativo (acima de 20%: risco no limite)")
     elif div > DIVIDA_OK:
@@ -140,7 +151,9 @@ def avaliar(r: dict) -> dict:
 
     # 3. giro
     giro, n_vendas = _num(r.get("giro_3a")), _num(r.get("n_vendas_3a"))
-    if not np.isnan(giro) and giro > GIRO_MAX:
+    if not np.isnan(n_vendas) and n_vendas >= VENDAS_MUITAS and not (giro > GIRO_MAX):
+        falhas.append((f"Giro como estratégia: vendeu {n_vendas:.0f} imóveis ou participações em 3 anos", 2))
+    elif not np.isnan(giro) and giro > GIRO_MAX:
         if not np.isnan(n_vendas) and n_vendas >= VENDAS_DNA:
             falhas.append((f"Giro como estratégia: vendeu {n_vendas:.0f} imóveis ({giro:.0f}% do ativo) em 3 anos", 2))
         else:
@@ -148,7 +161,7 @@ def avaliar(r: dict) -> dict:
 
     # 4. gestora
     g = r.get("gestora")
-    if g not in GESTORAS_REFERENCIA:
+    if g not in GESTORAS_REFERENCIA and tk[:4] not in GESTORA_OK_TICKER:
         falhas.append((f"Gestora fora da lista de referência ({g or 'não identificada'})", 1))
 
     # 5. bons imóveis: vacância
@@ -164,19 +177,23 @@ def avaliar(r: dict) -> dict:
         maior = np.nan  # alguns administradores não preenchem a fatia de cada imóvel
     if not np.isnan(n_im):
         if n_im <= 1 or (not np.isnan(maior) and maior >= MONOIMOVEL):
+            # "tem que querer muito": só como parte de uma minicarteira de monoimóveis
             falhas.append(("Monoimóvel ou um imóvel concentra a receita", 1))
-            teto = 3
+            teto = 4
         elif n_im < MIN_IMOVEIS or (not np.isnan(maior) and maior > MAIOR_IMOVEL_MAX):
             falhas.append((f"Pouco diversificado ({n_im:.0f} imóveis"
                            + (f", o maior rende {maior:.0f}% da receita)" if not np.isnan(maior) else ")"), 1))
+            if n_im <= QUASE_MONO:  # "fundo antigo estagnado com dois ou três imóveis": não tem propósito
+                teto = 4
 
     # 7. porte e liquidez
     vm = _num(r.get("valor_mercado"))
     if not np.isnan(vm) and vm < PORTE_MIN:
         falhas.append((f"Fundo pequeno (R$ {vm / 1e6:.0f} mi): liquidez pode ser difícil", 1))
 
-    # 8. propósito claro
-    mistura = np.nansum([_num(r.get("pct_papel")), _num(r.get("pct_cotas_fii"))])
+    # 8. propósito claro. Em shoppings, ter cotas de outros FIIs de shopping é o jeito comum de deter
+    # participação (HGBS tem ~20% em WPLZ, PQDP, FLRP, ABCP...): ali só CRI conta como mistura.
+    mistura = np.nansum([_num(r.get("pct_papel")), np.nan if shopping else _num(r.get("pct_cotas_fii"))])
     if mistura > MISTURA_MAX:
         falhas.append((f"Mistura imóveis com {mistura:.0f}% em CRI e cotas de FIIs", 1))
 
@@ -212,6 +229,11 @@ def anexar(t: pd.DataFrame, trimestral: pd.DataFrame) -> pd.DataFrame:
                         pd.to_datetime(t["inicio_tri"], errors="coerce")], axis=1).min(axis=1)
     if "vacancia_suspeita" in t:  # vacância informada em formato errado: não exibe nem usa
         t.loc[t["vacancia_suspeita"].fillna(False).astype(bool), "vacancia"] = np.nan
+    # vacância perto de 100% num fundo que distribui renda normal: o administrador informou a ocupação
+    dy = pd.to_numeric(t.get("dy"), errors="coerce")
+    for c in ("vacancia", "vacancia_cvm"):
+        ocup = (pd.to_numeric(t[c], errors="coerce") >= VACANCIA_OCUPACAO) & (dy >= 5)
+        t.loc[ocup, c] = np.nan
     t["idade_anos"] = (pd.Timestamp.today() - inicio).dt.days / 365.25
     t["giro_3a"] = t["vendas_imoveis_3a"] / t["ativo_cvm"] * 100
     t["gestora"] = [gestora(a, b) for a, b in zip(t["ticker"], t["nome"])]
