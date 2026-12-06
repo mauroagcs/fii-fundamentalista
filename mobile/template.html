@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FII Fundamentalista</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a78d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--ac:#2a78d6;--ok:#1f8a4c;--bad:#c4402f;--ln:#e3e3de}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--tx:#ececea;--mut:#9a9a94;--ln:#33332f}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;border-bottom:1px solid var(--ln);z-index:2}
+h1{font-size:19px;margin:0 0 8px}.row{display:flex;gap:6px;flex-wrap:wrap}
+input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);min-height:40px}
+input{flex:1;min-width:0}.mut{color:var(--mut);font-size:13px}
+main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.l1{display:flex;justify-content:space-between;font-weight:600}.l2{color:var(--mut);font-size:13px;margin-top:2px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#det{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 30px;display:none;z-index:5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.box{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+.box b{display:block;font-size:17px}ul{padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 FII Fundamentalista</h1>
+  <div class="row">
+    <input id="q" placeholder="Buscar FII ou nome" autocomplete="off">
+    <select id="tipo"><option value="">Todos os tipos</option></select>
+    <select id="filtro"><option value="1">Passa no Filtro FII</option><option value="">Todos</option></select>
+    <select id="ordem"><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
+  </div>
+  <div class="mut" id="cont"></div>
+</header>
+<main id="lista"></main>
+<div id="det"></div>
+<script>
+const D = /*__DADOS__*/null;
+const $ = s => document.querySelector(s);
+const br = (v, c = 2, s = "") => v == null ? "—" : v.toLocaleString("pt-BR", {minimumFractionDigits: c, maximumFractionDigits: c}) + s;
+const cmp = v => v == null ? "—" : v >= 1e9 ? br(v / 1e9, 1, " bi") : v >= 1e6 ? br(v / 1e6, 1, " mi") : br(v / 1e3, 0, " mil");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+[...new Set(D.fiis.map(f => f.tipo).filter(Boolean))].sort().forEach(t => $("#tipo").add(new Option(t, t)));
+
+function render() {
+  const q = $("#q").value.trim().toUpperCase(), tp = $("#tipo").value, so = $("#filtro").value, o = $("#ordem").value;
+  let l = D.fiis.filter(f => (!q || f.ticker.includes(q) || (f.nome || "").toUpperCase().includes(q))
+    && (!tp || f.tipo === tp) && (!so || f.filtro_ok));
+  l.sort((a, b) => o === "pvp" ? (a.pvp ?? 99) - (b.pvp ?? 99) : (b[o] ?? -1) - (a[o] ?? -1));
+  $("#cont").textContent = `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
+  $("#lista").innerHTML = l.slice(0, 300).map(f => `<div class="card" data-t="${f.ticker}">
+    <div class="l1"><span>${f.ticker}</span><span>DY ${br(f.dy, 1, "%")} · P/VP ${br(f.pvp)}</span></div>
+    <div class="l2">${esc(f.tipo)} · ${esc(f.segmento)} · liq. R$ ${cmp(f.liquidez)}/dia ·
+      <span class="${f.filtro_ok ? "ok" : "bad"}">filtro ${f.filtro_pontos}/${f.filtro_total}</span></div></div>`).join("");
+}
+
+function abrir(t) {
+  const f = D.fiis.find(x => x.ticker === t);
+  const itens = [...f.filtro_falhas.map(x => `<li class="bad">❌ ${esc(x)}</li>`), ...f.filtro_sem_dado.map(x => `<li>❔ ${esc(x)} (sem dado)</li>`)];
+  $("#det").innerHTML = `<button onclick="fechar()">← Voltar</button>
+    <h2>${f.ticker}</h2><div class="mut">${esc(f.nome)}<br>${esc(f.tipo)} · ${esc(f.segmento)} · gestão ${esc(f.gestao || "?")}<br>${esc(f.administrador || "")}</div>
+    <div class="grid">
+      <div class="box">Cotação<b>R$ ${br(f.cotacao)}</b></div><div class="box">DY 12m<b>${br(f.dy, 1, "%")}</b></div>
+      <div class="box">P/VP<b>${br(f.pvp)}</b></div><div class="box">Liquidez/dia<b>R$ ${cmp(f.liquidez)}</b></div>
+      <div class="box">Valor de mercado<b>R$ ${cmp(f.valor_mercado)}</b></div><div class="box">Cotistas<b>${br(f.cotistas, 0)}</b></div>
+      <div class="box">Vacância<b>${f.tipo === "Tijolo" ? br(f.vacancia, 1, "%") : "—"}</b></div><div class="box">Imóveis<b>${br(f.qtd_imoveis, 0)}</b></div>
+      <div class="box">VP/cota em 3 anos<b>${br(f.var_vp_3a, 1, "%")}</b></div><div class="box">Taxa adm.<b>${br(f.taxa_adm_ano, 2, "% a.a.")}</b></div>
+      <div class="box">Meses pagos (12m)<b>${br(f.meses_pagos_12, 0)}</b></div><div class="box">Ativo em imóveis / papel / FIIs<b>${br(f.pct_imoveis, 0)} / ${br(f.pct_papel, 0)} / ${br(f.pct_cotas_fii, 0)}%</b></div>
+    </div>
+    <h3>Filtro FII (esboço): <span class="${f.filtro_ok ? "ok" : "bad"}">${f.filtro_pontos}/${f.filtro_total}</span></h3>
+    <ul>${itens.join("") || '<li class="ok">✅ Passa em todos os critérios</li>'}</ul>
+    <p class="mut">Critérios provisórios, a recalibrar com a metodologia do Holder. Fontes: Fundamentus e informes mensais da CVM.</p>`;
+  $("#det").style.display = "block"; $("#det").scrollTop = 0;
+  history.pushState({d: t}, "");
+}
+function fechar() { $("#det").style.display = "none"; }
+window.addEventListener("popstate", fechar);
+$("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
+["#q", "#tipo", "#filtro", "#ordem"].forEach(s => $(s).addEventListener("input", render));
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
