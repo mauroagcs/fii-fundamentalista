@@ -117,6 +117,20 @@ def _num(v) -> float:
     return v
 
 
+def concentracao(n_im, maior) -> str | None:
+    """Alerta de monoimóvel: um imóvel só, um imóvel que rende quase metade da receita, ou 2–3 imóveis."""
+    n_im, maior = _num(n_im), _num(maior)
+    if np.isnan(n_im) or n_im < 1:
+        return None
+    if n_im <= 1:
+        return "Monoimóvel: toda a renda vem de um único imóvel"
+    if not np.isnan(maior) and maior >= MONOIMOVEL:
+        return f"Quase monoimóvel: um imóvel rende {maior:.0f}% da receita"
+    if n_im <= QUASE_MONO:
+        return f"Quase monoimóvel: só {n_im:.0f} imóveis"
+    return None
+
+
 def avaliar(r: dict) -> dict:
     """Checklist de um fundo. Devolve itens (rótulo, peso da falha, texto) e o tier."""
     tk = r["ticker"]
@@ -161,6 +175,7 @@ def avaliar(r: dict) -> dict:
 
     # 4. gestora
     g = r.get("gestora")
+    g = g if isinstance(g, str) else None
     if g not in GESTORAS_REFERENCIA and tk[:4] not in GESTORA_OK_TICKER:
         falhas.append((f"Gestora fora da lista de referência ({g or 'não identificada'})", 1))
 
@@ -238,6 +253,7 @@ def anexar(t: pd.DataFrame, trimestral: pd.DataFrame) -> pd.DataFrame:
     t["giro_3a"] = t["vendas_imoveis_3a"] / t["ativo_cvm"] * 100
     t["gestora"] = [gestora(a, b) for a, b in zip(t["ticker"], t["nome"])]
     t["classe"] = [classe(a, b, c) for a, b, c in zip(t["ticker"], t["tipo"], t["segmento_declarado"])]
+    t["mono"] = [concentracao(a, b if _num(b) != 0 else np.nan) for a, b in zip(t["n_imoveis"], t["maior_receita"])]
     av = pd.DataFrame([avaliar(r) for r in t.to_dict("records")], index=t.index)
     return pd.concat([t, av], axis=1)
 

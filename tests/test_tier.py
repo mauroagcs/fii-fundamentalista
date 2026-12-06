@@ -88,5 +88,15 @@ class TestTier(unittest.TestCase):
         self.assertIn(r["h_tier"], (1, 2))
 
 
+
+class TestMono(unittest.TestCase):
+    def test_alerta_de_monoimovel(self):
+        self.assertIn("Monoimóvel", tier.concentracao(1, 100))
+        self.assertIn("88%", tier.concentracao(2, 88))
+        self.assertIn("só 3", tier.concentracao(3, 30))
+        self.assertIsNone(tier.concentracao(10, 20))
+        self.assertIsNone(tier.concentracao(float("nan"), float("nan")))
+
+
 if __name__ == "__main__":
     unittest.main()

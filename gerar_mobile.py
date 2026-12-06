@@ -17,7 +17,7 @@ RAIZ = Path(__file__).parent
 CAMPOS = ["ticker", "nome", "tipo", "classe", "segmento_declarado", "gestora", "cotacao", "dy", "pvp", "liquidez",
           "valor_mercado", "vacancia", "n_imoveis", "maior_receita", "n_uf", "cotistas", "var_vp_3a",
           "alavancagem", "idade_anos", "n_vendas_3a", "giro_3a", "pct_imoveis", "pct_papel", "pct_cotas_fii",
-          "administrador", "h_tier", "h_falhas", "h_alerta"]
+          "administrador", "h_tier", "h_falhas", "h_alerta", "mono"]
 
 
 def _limpo(v):

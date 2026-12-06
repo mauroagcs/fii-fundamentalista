@@ -25,6 +25,7 @@ main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);bo
 .box b{display:block;font-size:17px}ul{padding-left:18px}
 .t{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:0 5px;font-size:13px;color:#fff;margin-right:6px}
 .t1{background:#1f8a4c}.t2{background:#5b9b3a}.t3{background:#c98a1a}.t4{background:#c4402f}.t0{background:#8a8a84}
+.mono{font-size:11px;font-weight:600;background:#fff3cd;color:#5c4400;border-radius:6px;padding:1px 5px;vertical-align:middle}
 .alerta{background:#fff3cd;color:#5c4400;border-radius:10px;padding:8px 10px;margin:8px 0}
 </style>
 </head>
@@ -36,6 +37,7 @@ main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);bo
     <select id="seg"><option value="">Todos os segmentos</option></select>
     <select id="tier"><option value="1">Tier 1</option><option value="2" selected>Tier 1 e 2</option><option value="3">Tier 1 a 3</option><option value="4">Tier 1 a 4</option><option value="9">Todos (com papel e FoF)</option></select>
     <select id="ordem"><option value="tier">Tier e tamanho</option><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
+    <select id="mono"><option value="">Com e sem monoimóveis</option><option value="sem">Sem monoimóveis</option><option value="so">Só monoimóveis</option></select>
     <button id="sobre" type="button">ℹ️</button>
   </div>
   <div class="mut" id="cont"></div>
@@ -53,15 +55,16 @@ const tag = f => `<span class="t t${f.h_tier || 0}">${f.h_tier ? "T" + f.h_tier 
 const TIER_TXT = {1: "Tier 1 · prateleira de cima", 2: "Tier 2", 3: "Tier 3", 4: "Tier 4 · risco alto"};
 
 function render() {
-  const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value;
+  const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value, mo = $("#mono").value;
   let l = D.fiis.filter(f => (!q || f.ticker.includes(q) || (f.nome || "").toUpperCase().includes(q))
-    && (!sg || f.classe === sg) && (tm === 9 || (f.h_tier && f.h_tier <= tm)));
+    && (!sg || f.classe === sg) && (tm === 9 || (f.h_tier && f.h_tier <= tm))
+    && (!mo || (mo === "sem" ? !f.mono : !!f.mono)));
   l.sort((a, b) => o === "pvp" ? (a.pvp ?? 99) - (b.pvp ?? 99)
     : o === "tier" ? ((a.h_tier || 9) - (b.h_tier || 9)) || ((b.valor_mercado || 0) - (a.valor_mercado || 0))
     : (b[o] ?? -1) - (a[o] ?? -1));
   $("#cont").textContent = `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
   $("#lista").innerHTML = l.slice(0, 300).map(f => `<div class="card" data-t="${f.ticker}">
-    <div class="l1"><span>${tag(f)}${f.ticker}${f.h_alerta ? " ⚠️" : ""}</span><span>DY ${br(f.dy, 1, "%")} · P/VP ${br(f.pvp)}</span></div>
+    <div class="l1"><span>${tag(f)}${f.ticker}${f.h_alerta ? " ⚠️" : ""}${f.mono ? ' <span class="mono">🏢 mono</span>' : ""}</span><span>DY ${br(f.dy, 1, "%")} · P/VP ${br(f.pvp)}</span></div>
     <div class="l2">${esc(f.classe)} · ${esc(f.gestora || "gestora ?")} · R$ ${cmp(f.valor_mercado)} · liq. R$ ${cmp(f.liquidez)}/dia</div></div>`).join("");
 }
 
@@ -73,6 +76,7 @@ function abrir(t) {
     <h2>${tag(f)}${f.ticker}</h2><div class="mut">${esc(f.nome)}<br>${esc(f.classe)} · ${esc(f.tipo)} · gestora ${esc(f.gestora || "não identificada")}<br>adm. ${esc(f.administrador || "")}</div>
     <h3>🎚️ ${TIER_TXT[f.h_tier] || "sem tier"}</h3>
     ${f.h_alerta ? `<div class="alerta">⚠️ ${esc(f.h_alerta)}</div>` : ""}
+    ${f.mono ? `<div class="alerta">🏢 ${esc(f.mono)}. Se o inquilino sair ou o imóvel perder valor, o fundo inteiro sente. Só como parte de uma minicarteira de monoimóveis.</div>` : ""}
     <ul>${itens}</ul>
     <div class="grid">
       <div class="box">Cotação<b>R$ ${br(f.cotacao)}</b></div><div class="box">DY 12m<b>${br(f.dy, 1, "%")}</b></div>
@@ -105,7 +109,7 @@ $("#sobre").addEventListener("click", sobre);
 function fechar() { $("#det").style.display = "none"; }
 window.addEventListener("popstate", fechar);
 $("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
-["#q", "#seg", "#tier", "#ordem"].forEach(s => $(s).addEventListener("input", render));
+["#q", "#seg", "#tier", "#ordem", "#mono"].forEach(s => $(s).addEventListener("input", render));
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
