@@ -9,12 +9,16 @@ import numpy as np
 import pandas as pd
 
 # ---------------------------------------------------------------- classificação
-def tipo_do_fundo(mandato, segmento_cvm, pct_cotas_fii, pct_papel) -> str:
-    """Tijolo, Papel, FoF, Híbrido ou Desenvolvimento."""
-    if isinstance(pct_cotas_fii, (int, float)) and pct_cotas_fii >= 50:
+def tipo_do_fundo(mandato, segmento_cvm, pct_cotas_fii, pct_papel, pct_imoveis=None) -> str:
+    """Tijolo, Papel, FoF, Híbrido ou Desenvolvimento. Vale primeiro a carteira real (último informe):
+    o mandato declarado à CVM costuma ser "Híbrido" até em fundos 100% de imóveis."""
+    num = lambda v: isinstance(v, (int, float)) and not np.isnan(v)  # noqa: E731
+    if num(pct_cotas_fii) and pct_cotas_fii >= 50:
         return "FoF"
-    if isinstance(pct_papel, (int, float)) and pct_papel >= 60:
+    if num(pct_papel) and pct_papel >= 60:
         return "Papel"
+    if num(pct_imoveis) and pct_imoveis >= 60 and mandato != "Desenvolvimento para Venda":
+        return "Tijolo"
     m = mandato if isinstance(mandato, str) else ""
     s = segmento_cvm if isinstance(segmento_cvm, str) else ""
     if m.startswith("Títulos") or s.startswith("Títulos"):
@@ -97,8 +101,13 @@ def montar_tabela(mercado: pd.DataFrame, historico: pd.DataFrame) -> pd.DataFram
         return m
     mets = pd.DataFrame([{"raiz": r, **metricas(g)} for r, g in historico.groupby("raiz")])
     t = m.merge(mets, on="raiz", how="left")
-    t["tipo"] = [tipo_do_fundo(a, b, c, d) for a, b, c, d in
-                 zip(t["mandato"], t["segmento_cvm"], t["pct_cotas_fii"], t["pct_papel"])]
+    t["tipo"] = [tipo_do_fundo(a, b, c, d, e) for a, b, c, d, e in
+                 zip(t["mandato"], t["segmento_cvm"], t["pct_cotas_fii"], t["pct_papel"], t["pct_imoveis"])]
+    # O segmento é declarado pelo administrador e só descreve imóveis: num fundo de papel ou FoF ele
+    # confunde (MXRF11 se declara "Logística"). Nesses casos o segmento passa a ser o próprio tipo.
+    t["segmento_declarado"] = t["segmento"]
+    t.loc[t["tipo"] == "Papel", "segmento"] = "Papel (CRI/CRA)"
+    t.loc[t["tipo"] == "FoF", "segmento"] = "Fundo de fundos"
     return t
 
 

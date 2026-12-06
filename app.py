@@ -43,14 +43,19 @@ def barra_lateral() -> None:
 
 def screener(t: pd.DataFrame) -> None:
     st.header("🏢 Screener de FIIs")
-    c1, c2, c3, c4 = st.columns(4)
-    tipos = c1.multiselect("Tipo", sorted(t["tipo"].dropna().unique()))
+    c0, c1, c2, c3, c4 = st.columns(5)
+    tipos = c0.multiselect("Tipo", sorted(t["tipo"].dropna().unique()),
+                           help="No que o fundo investe: imóveis (Tijolo), crédito (Papel), cotas de FIIs (FoF)…")
+    segs = c1.multiselect("Segmento", sorted(t["segmento"].dropna().unique()),
+                          help="Setor do imóvel: logística, shoppings, lajes corporativas…")
     so_filtro = c2.toggle("Só quem passa no Filtro FII", value=True)
     liq = c3.number_input("Liquidez mínima (R$ mil/dia)", 0, 100_000, 1000, step=500)
     pvp_max = c4.number_input("P/VP máximo", 0.0, 5.0, 1.2, step=0.05)
     f = t[(t["liquidez"].fillna(0) >= liq * 1000) & (t["pvp"].fillna(99) <= pvp_max)]
     if tipos:
         f = f[f["tipo"].isin(tipos)]
+    if segs:
+        f = f[f["segmento"].isin(segs)]
     if so_filtro:
         f = f[f["filtro_ok"]]
     st.caption(f"{len(f)} de {len(t)} FIIs. Filtro FII é um **esboço**: os critérios serão recalibrados "

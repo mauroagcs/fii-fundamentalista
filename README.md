@@ -23,8 +23,15 @@ série só, mês a mês, ficando o informe de maior patrimônio.
 - **FoF**: ≥ 50% do ativo em cotas de outros FIIs;
 - **Papel**: ≥ 60% em CRI/CRA/LCI, ou mandato/segmento "Títulos e Valores Mobiliários";
 - **Desenvolvimento**: mandato "Desenvolvimento para Venda";
-- **Híbrido**: mandato ou segmento híbrido;
-- **Tijolo**: o resto.
+- **Tijolo**: ≥ 60% do ativo em imóveis (vale a carteira real: muitos fundos de imóveis se declaram
+  "Híbrido" à CVM só porque podem comprar CRI);
+- **Híbrido**: mandato ou segmento híbrido sem carteira dominante;
+- senão, **Tijolo**.
+
+**Segmento** (logística, shoppings, lajes corporativas…) é outro filtro: é o setor do imóvel,
+declarado pelo administrador. Em fundos de papel e FoF ele não descreve nada (MXRF11 se declara
+"Logística"), então nesses vira "Papel (CRI/CRA)" ou "Fundo de fundos". Alguns fundos de imóveis
+se declaram "Multicategoria" mesmo sendo de um setor só (HGLG11, BTLG11).
 
 ## Filtro FII (provisório)
 

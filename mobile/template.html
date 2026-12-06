@@ -31,6 +31,7 @@ main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);bo
   <div class="row">
     <input id="q" placeholder="Buscar FII ou nome" autocomplete="off">
     <select id="tipo"><option value="">Todos os tipos</option></select>
+    <select id="seg"><option value="">Todos os segmentos</option></select>
     <select id="filtro"><option value="1">Passa no Filtro FII</option><option value="">Todos</option></select>
     <select id="ordem"><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
   </div>
@@ -45,11 +46,12 @@ const br = (v, c = 2, s = "") => v == null ? "—" : v.toLocaleString("pt-BR", {
 const cmp = v => v == null ? "—" : v >= 1e9 ? br(v / 1e9, 1, " bi") : v >= 1e6 ? br(v / 1e6, 1, " mi") : br(v / 1e3, 0, " mil");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 [...new Set(D.fiis.map(f => f.tipo).filter(Boolean))].sort().forEach(t => $("#tipo").add(new Option(t, t)));
+[...new Set(D.fiis.map(f => f.segmento).filter(Boolean))].sort().forEach(t => $("#seg").add(new Option(t, t)));
 
 function render() {
-  const q = $("#q").value.trim().toUpperCase(), tp = $("#tipo").value, so = $("#filtro").value, o = $("#ordem").value;
+  const q = $("#q").value.trim().toUpperCase(), tp = $("#tipo").value, sg = $("#seg").value, so = $("#filtro").value, o = $("#ordem").value;
   let l = D.fiis.filter(f => (!q || f.ticker.includes(q) || (f.nome || "").toUpperCase().includes(q))
-    && (!tp || f.tipo === tp) && (!so || f.filtro_ok));
+    && (!tp || f.tipo === tp) && (!sg || f.segmento === sg) && (!so || f.filtro_ok));
   l.sort((a, b) => o === "pvp" ? (a.pvp ?? 99) - (b.pvp ?? 99) : (b[o] ?? -1) - (a[o] ?? -1));
   $("#cont").textContent = `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
   $("#lista").innerHTML = l.slice(0, 300).map(f => `<div class="card" data-t="${f.ticker}">
@@ -80,7 +82,7 @@ function abrir(t) {
 function fechar() { $("#det").style.display = "none"; }
 window.addEventListener("popstate", fechar);
 $("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
-["#q", "#tipo", "#filtro", "#ordem"].forEach(s => $(s).addEventListener("input", render));
+["#q", "#tipo", "#seg", "#filtro", "#ordem"].forEach(s => $(s).addEventListener("input", render));
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>

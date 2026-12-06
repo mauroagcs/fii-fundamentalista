@@ -53,6 +53,9 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(regras.tipo_do_fundo("Híbrido", "Híbrido", 10, 70), "Papel")
         self.assertEqual(regras.tipo_do_fundo("Títulos e Valores Mobiliários", "Outros", 90, 0), "FoF")
         self.assertEqual(regras.tipo_do_fundo("Renda", "Shoppings", float("nan"), float("nan")), "Tijolo")
+        # mandato "Híbrido" com carteira quase toda em imóveis é tijolo
+        self.assertEqual(regras.tipo_do_fundo("Híbrido", "Logística", 2, 5, 85), "Tijolo")
+        self.assertEqual(regras.tipo_do_fundo("Híbrido", "Híbrido", 10, 30, 40), "Híbrido")
 
     def test_filtro(self):
         mercado = pd.DataFrame([{"ticker": "ABCD11", "segmento": "Logística", "cotacao": 100.0, "dy": 9.0,
