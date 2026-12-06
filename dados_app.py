@@ -5,13 +5,15 @@ import pandas as pd
 
 import db
 import regras
+import tier
 
 
 def tabela() -> pd.DataFrame:
     m = db.ler_mercado()
     if m.empty:
         return m
-    return regras.anexar_filtro(regras.montar_tabela(m, db.ler_historico()))
+    t = regras.montar_tabela(m, db.ler_historico())
+    return tier.anexar(t, db.ler_trimestral())
 
 
 def historico_do(ticker: str) -> pd.DataFrame:

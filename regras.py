@@ -1,7 +1,6 @@
-"""Métricas por FII (a partir do histórico mensal da CVM) e o Filtro FII.
+"""Métricas por FII a partir do histórico mensal da CVM e classificação do tipo do fundo.
 
-ESBOÇO: os critérios e cortes abaixo são provisórios e serão recalibrados com a
-metodologia do Holder para FIIs.
+A classificação em prateleiras (Tier Holder) fica em tier.py.
 """
 from __future__ import annotations
 
@@ -54,6 +53,7 @@ def _nz(v) -> float:
 
 def metricas(h: pd.DataFrame) -> dict:
     """h: informes mensais de um FII (uma raiz)."""
+    inicio_min = pd.to_datetime(h["inicio"], errors="coerce").min() if "inicio" in h else pd.NaT
     h = _serie_principal(h)
     u = h.iloc[-1]
     ult12, ult24 = h.tail(12), h.tail(24)
@@ -72,7 +72,11 @@ def metricas(h: pd.DataFrame) -> dict:
         "cotistas": u.get("cotistas"),
         "pct_cotistas_pf": _nz(u.get("cotistas_pf")) / u["cotistas"] * 100 if _nz(u.get("cotistas")) else np.nan,
         "pct_imoveis": pct(u.get("imoveis")), "pct_papel": pct(papel), "pct_cotas_fii": pct(u.get("cotas_fii")),
-        "alavancagem": pct(_nz(u.get("obrig_aquisicao")) + _nz(u.get("obrig_securitizacao"))),
+        # Alavancagem como o Holder mede: obrigações do fundo sobre o ativo. Usa o passivo total menos os
+        # rendimentos a distribuir (que não são dívida); os campos de securitização e aquisição muitas
+        # vezes vêm em branco, o total não.
+        "alavancagem": pct(max(_nz(u.get("passivo")) - _nz(u.get("rend_distribuir")),
+                               _nz(u.get("obrig_aquisicao")) + _nz(u.get("obrig_securitizacao")))),
         "taxa_adm_ano": ult12["taxa_adm_mes"].sum(min_count=1) * 100,
         "dy_12m_cvm": ult12["dy_mes"].sum(min_count=1) * 100,
         "meses_pagos_12": int((ult12["dy_mes"].fillna(0) > 0).sum()),
@@ -81,6 +85,8 @@ def metricas(h: pd.DataFrame) -> dict:
         "var_vp_3a": (vp.iloc[-1] / vp_36 - 1) * 100 if len(vp) and vp_36 and vp_36 > 0 else np.nan,
         "amortizou_12m": bool((ult12["amortizacao_mes"].fillna(0) > 0).any()),
         "meses_hist": meses_hist,
+        "inicio_min": inicio_min.date().isoformat() if pd.notna(inicio_min) else None,
+        "ativo_cvm": u.get("ativo"),
     }
 
 
@@ -109,45 +115,3 @@ def montar_tabela(mercado: pd.DataFrame, historico: pd.DataFrame) -> pd.DataFram
     t.loc[t["tipo"] == "Papel", "segmento"] = "Papel (CRI/CRA)"
     t.loc[t["tipo"] == "FoF", "segmento"] = "Fundo de fundos"
     return t
-
-
-# ---------------------------------------------------------------- Filtro FII (provisório)
-CRITERIOS = [
-    # (rótulo, função(linha) -> bool | None)
-    ("Liquidez ≥ R$ 1 mi/dia", lambda r: _ge(r.get("liquidez"), 1e6)),
-    ("Valor de mercado ≥ R$ 500 mi", lambda r: _ge(r.get("valor_mercado"), 5e8)),
-    ("≥ 10 mil cotistas", lambda r: _ge(r.get("cotistas"), 1e4)),
-    ("Pagou rendimento em 11 dos últimos 12 meses", lambda r: _ge(r.get("meses_pagos_12"), 11)),
-    ("Rendimento estável (dispersão 24m ≤ 0,5)", lambda r: _le(r.get("cv_rendimento"), 0.5)),
-    ("VP/cota não caiu mais de 10% em 3 anos", lambda r: _ge(r.get("var_vp_3a"), -10)),
-    ("Taxa de administração ≤ 1,2% a.a.", lambda r: _le(r.get("taxa_adm_ano"), 1.2)),
-    ("DY ≤ 16% (DY alto demais costuma ser risco)", lambda r: _le(r.get("dy"), 16)),
-    ("Tijolo: vacância ≤ 15%", lambda r: True if r.get("tipo") != "Tijolo" else _le(r.get("vacancia"), 15)),
-    ("Tijolo: ≥ 3 imóveis", lambda r: True if r.get("tipo") != "Tijolo" else _ge(r.get("qtd_imoveis"), 3)),
-]
-
-
-def _ok(v) -> bool:
-    return v is not None and not (isinstance(v, float) and np.isnan(v))
-
-
-def _ge(v, lim):
-    return bool(v >= lim) if _ok(v) else None
-
-
-def _le(v, lim):
-    return bool(v <= lim) if _ok(v) else None
-
-
-def avaliar(r: dict) -> dict:
-    res = [(rot, f(r)) for rot, f in CRITERIOS]
-    passou = sum(1 for _, v in res if v is True)
-    sem_dado = [rot for rot, v in res if v is None]
-    falhou = [rot for rot, v in res if v is False]
-    return {"filtro_pontos": passou, "filtro_total": len(res), "filtro_ok": not falhou and not sem_dado,
-            "filtro_falhas": falhou, "filtro_sem_dado": sem_dado}
-
-
-def anexar_filtro(t: pd.DataFrame) -> pd.DataFrame:
-    av = pd.DataFrame([avaliar(r) for r in t.to_dict("records")], index=t.index)
-    return pd.concat([t, av], axis=1)

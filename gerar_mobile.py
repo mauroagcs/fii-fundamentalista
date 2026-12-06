@@ -14,10 +14,10 @@ import dados_app
 import db
 
 RAIZ = Path(__file__).parent
-CAMPOS = ["ticker", "nome", "tipo", "segmento", "cotacao", "dy", "pvp", "liquidez", "valor_mercado",
-          "vacancia", "qtd_imoveis", "cotistas", "meses_pagos_12", "var_vp_3a", "taxa_adm_ano",
-          "pct_imoveis", "pct_papel", "pct_cotas_fii", "gestao", "administrador",
-          "filtro_pontos", "filtro_total", "filtro_ok", "filtro_falhas", "filtro_sem_dado"]
+CAMPOS = ["ticker", "nome", "tipo", "classe", "segmento_declarado", "gestora", "cotacao", "dy", "pvp", "liquidez",
+          "valor_mercado", "vacancia", "n_imoveis", "maior_receita", "n_uf", "cotistas", "var_vp_3a",
+          "alavancagem", "idade_anos", "n_vendas_3a", "giro_3a", "pct_imoveis", "pct_papel", "pct_cotas_fii",
+          "administrador", "h_tier", "h_falhas", "h_alerta"]
 
 
 def _limpo(v):
@@ -31,6 +31,8 @@ def _limpo(v):
 def dados() -> dict:
     t = dados_app.tabela()
     fiis = [{k: _limpo(r.get(k)) for k in CAMPOS} for r in t.to_dict("records")]
+    for f in fiis:
+        f["h_falhas"] = list(f["h_falhas"] or [])
     return {"fiis": fiis, "atualizado": db.meta_get("mercado_em"), "cvm": db.meta_get("historico_em")}
 
 

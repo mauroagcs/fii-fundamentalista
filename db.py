@@ -64,6 +64,14 @@ def ler_historico() -> pd.DataFrame:
     return _ler("historico")
 
 
+def salvar_trimestral(df: pd.DataFrame) -> None:
+    _salvar("trimestral", df)
+
+
+def ler_trimestral() -> pd.DataFrame:
+    return _ler("trimestral")
+
+
 def ler_favoritas() -> pd.DataFrame:
     with closing(conectar()) as con:
         return pd.read_sql("SELECT ticker, nota, adicionada_em FROM favoritas", con)

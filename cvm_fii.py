@@ -29,7 +29,7 @@ COMPLEMENTO = {"CNPJ_Fundo_Classe": "cnpj", "Data_Referencia": "mes", "Versao": 
 ATIVO = {"CNPJ_Fundo_Classe": "cnpj", "Data_Referencia": "mes", "Versao": "versao",
          "Direitos_Bens_Imoveis": "imoveis", "CRI": "cri", "CRI_CRA": "cri_cra", "FII": "cotas_fii",
          "LCI": "lci", "Total_Investido": "total_investido", "Total_Passivo": "passivo",
-         "Obrigacoes_Aquisicao_Imoveis": "obrig_aquisicao", "Obrigacoes_Securitizacao_Recebiveis": "obrig_securitizacao"}
+         "Obrigacoes_Aquisicao_Imoveis": "obrig_aquisicao", "Rendimentos_Distribuir": "rend_distribuir", "Obrigacoes_Securitizacao_Recebiveis": "obrig_securitizacao"}
 TEXTO = {"cnpj", "mes", "nome", "isin", "mandato", "segmento_cvm", "gestao", "administrador",
          "publico_alvo", "inicio"}
 

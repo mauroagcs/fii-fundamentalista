@@ -57,15 +57,6 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(regras.tipo_do_fundo("Híbrido", "Logística", 2, 5, 85), "Tijolo")
         self.assertEqual(regras.tipo_do_fundo("Híbrido", "Híbrido", 10, 30, 40), "Híbrido")
 
-    def test_filtro(self):
-        mercado = pd.DataFrame([{"ticker": "ABCD11", "segmento": "Logística", "cotacao": 100.0, "dy": 9.0,
-                                 "pvp": 0.9, "valor_mercado": 1e9, "liquidez": 5e6, "qtd_imoveis": 10,
-                                 "vacancia": 5.0, "ffo_yield": 9.0, "preco_m2": 1.0, "aluguel_m2": 1.0, "cap_rate": 9.0}])
-        t = regras.anexar_filtro(regras.montar_tabela(mercado, historico()))
-        self.assertTrue(t["filtro_ok"].iloc[0], t[["filtro_falhas", "filtro_sem_dado"]].iloc[0].tolist())
-        ruim = regras.anexar_filtro(regras.montar_tabela(mercado.assign(vacancia=30.0), historico()))
-        self.assertIn("Tijolo: vacância ≤ 15%", ruim["filtro_falhas"].iloc[0])
-
     def test_parse_fundamentus(self):
         html = ("<table><thead><tr>" + "".join(f"<th>{c}</th>" for c in fundamentus_fii.COLUNAS) +
                 "</tr></thead><tbody><tr><td>HGLG11</td><td>Logística</td><td>142,80</td><td>8,50%</td>"

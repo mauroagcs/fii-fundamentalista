@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 
 import cvm_fii
+import cvm_trimestral
 import db
 import fundamentus_fii
 
@@ -23,6 +24,10 @@ def main() -> None:
         h = cvm_fii.baixar()
         db.salvar_historico(h)
         print(f"{h['raiz'].nunique()} FIIs com histórico na CVM ({len(h)} informes).")
+        mapa = h.drop_duplicates("cnpj").set_index("cnpj")["raiz"]
+        tri = cvm_trimestral.baixar(mapa)
+        db.salvar_trimestral(tri)
+        print(f"{tri['n_imoveis'].notna().sum()} FIIs com lista de imóveis (informe trimestral).")
 
 
 if __name__ == "__main__":
