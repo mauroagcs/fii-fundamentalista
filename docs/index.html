@@ -37,7 +37,6 @@ main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);bo
     <select id="seg"><option value="">Todos os segmentos</option></select>
     <select id="tier"><option value="1">Tier 1</option><option value="2" selected>Tier 1 e 2</option><option value="3">Tier 1 a 3</option><option value="4">Tier 1 a 4</option><option value="9">Todos (com papel e FoF)</option></select>
     <select id="ordem"><option value="tier">Tier e tamanho</option><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
-    <select id="mono"><option value="">Com e sem monoimóveis</option><option value="sem">Sem monoimóveis</option><option value="so">Só monoimóveis</option></select>
     <button id="sobre" type="button">ℹ️</button>
   </div>
   <div class="mut" id="cont"></div>
@@ -55,10 +54,9 @@ const tag = f => `<span class="t t${f.h_tier || 0}">${f.h_tier ? "T" + f.h_tier 
 const TIER_TXT = {1: "Tier 1 · prateleira de cima", 2: "Tier 2", 3: "Tier 3", 4: "Tier 4 · risco alto"};
 
 function render() {
-  const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value, mo = $("#mono").value;
+  const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value;
   let l = D.fiis.filter(f => (!q || f.ticker.includes(q) || (f.nome || "").toUpperCase().includes(q))
-    && (!sg || f.classe === sg) && (tm === 9 || (f.h_tier && f.h_tier <= tm))
-    && (!mo || (mo === "sem" ? !f.mono : !!f.mono)));
+    && (!sg || f.classe === sg) && (tm === 9 || (f.h_tier && f.h_tier <= tm)));
   l.sort((a, b) => o === "pvp" ? (a.pvp ?? 99) - (b.pvp ?? 99)
     : o === "tier" ? ((a.h_tier || 9) - (b.h_tier || 9)) || ((b.valor_mercado || 0) - (a.valor_mercado || 0))
     : (b[o] ?? -1) - (a[o] ?? -1));
@@ -109,7 +107,7 @@ $("#sobre").addEventListener("click", sobre);
 function fechar() { $("#det").style.display = "none"; }
 window.addEventListener("popstate", fechar);
 $("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
-["#q", "#seg", "#tier", "#ordem", "#mono"].forEach(s => $(s).addEventListener("input", render));
+["#q", "#seg", "#tier", "#ordem"].forEach(s => $(s).addEventListener("input", render));
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>

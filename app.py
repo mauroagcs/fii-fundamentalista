@@ -13,7 +13,7 @@ import tier
 st.set_page_config(page_title="FII Fundamentalista", page_icon="🏢", layout="wide")
 
 COLUNAS = {
-    "ticker": "FII", "h_tier": "Tier", "mono_tag": "Mono", "classe": "Segmento", "gestora": "Gestora", "cotacao": "Cotação",
+    "ticker": "FII", "h_tier": "Tier", "classe": "Segmento", "gestora": "Gestora", "cotacao": "Cotação",
     "dy": "DY 12m (%)", "pvp": "P/VP", "alavancagem": "Alavancagem (%)", "vacancia": "Vacância (%)",
     "n_imoveis": "Imóveis", "idade_anos": "Anos", "liquidez": "Liquidez (R$)", "valor_mercado": "Valor de mercado (R$)",
 }
@@ -63,7 +63,7 @@ def barra_lateral() -> None:
 
 def screener(t: pd.DataFrame) -> None:
     st.header("🏢 Screener de FIIs")
-    c1, c2, c3, c4, c5 = st.columns(5)
+    c1, c2, c3, c4 = st.columns(4)
     classes = c1.multiselect("Segmento", sorted(t["classe"].dropna().unique()),
                              help="Como o Holder agrupa a carteira: lajes (com renda urbana), logística, "
                                   "shoppings e papel.")
@@ -71,14 +71,10 @@ def screener(t: pd.DataFrame) -> None:
                             help="Tier 1 = prateleira de cima. 'Todos' inclui papel e FoF, que não têm tier.")
     liq = c3.number_input("Liquidez mínima (R$ mil/dia)", 0, 100_000, 500, step=250)
     pvp_max = c4.number_input("P/VP máximo", 0.0, 5.0, 1.5, step=0.05)
-    mono = c5.selectbox("Monoimóveis", ["Com e sem", "Sem monoimóveis", "Só monoimóveis"],
-                        help="Monoimóvel: um imóvel só, um imóvel com 45% ou mais da receita, ou até 3 imóveis.")
     f = t[(t["liquidez"].fillna(0) >= liq * 1000) & (t["pvp"].fillna(99) <= pvp_max)]
     if classes:
         f = f[f["classe"].isin(classes)]
-    if mono != "Com e sem":
-        f = f[f["mono"].notna() == (mono == "Só monoimóveis")]
-    f = f.assign(mono_tag=f["mono"].notna().map({True: "🏢", False: ""}))
+    f = f.assign(ticker=f["ticker"] + f["mono"].notna().map({True: " 🏢 mono", False: ""}))
     if tier_max != "Todos":
         f = f[f["h_tier"].fillna(9) <= tier_max]
     st.caption(f"{len(f)} de {len(t)} FIIs. Ordem: tier e, dentro dele, valor de mercado.")
