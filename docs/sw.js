@@ -1,6 +1,6 @@
 /* Rede primeiro, cache como reserva: com sinal você pega sempre a versão mais nova
    (os dados são regerados periodicamente); sem sinal o app continua abrindo. */
-const CACHE = "fii-v6";
+const CACHE = "fii-v7";
 const ARQUIVOS = ["./", "./index.html", "./manifest.json", "./fii-icon-192.png", "./fii-icon-512.png", "./fii-apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

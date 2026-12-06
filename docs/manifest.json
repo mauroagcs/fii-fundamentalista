@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f4f1",
-  "theme_color": "#148068",
+  "background_color": "#eef2ef",
+  "theme_color": "#0f5c4b",
   "icons": [
     {
       "src": "fii-icon-192.png",

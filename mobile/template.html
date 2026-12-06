@@ -7,39 +7,82 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="fii-icon-192.png">
 <link rel="apple-touch-icon" href="fii-apple-touch-icon.png">
-<meta name="theme-color" content="#148068">
+<meta name="theme-color" content="#0f5c4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f4f4f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--ac:#148068;--ok:#1f8a4c;--bad:#c4402f;--ln:#e3e3de}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--tx:#ececea;--mut:#9a9a94;--ln:#33332f}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;border-bottom:1px solid var(--ln);z-index:2}
-h1{font-size:19px;margin:0 0 8px}.row{display:flex;gap:6px;flex-wrap:wrap}
-input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);min-height:40px}
-input{flex:1;min-width:0}.mut{color:var(--mut);font-size:13px}
-main{padding:8px 12px}.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
-.l1{display:flex;justify-content:space-between;font-weight:600}.l2{color:var(--mut);font-size:13px;margin-top:2px}
-.ok{color:var(--ok)}.bad{color:var(--bad)}
-#det{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 30px;display:none;z-index:5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.box{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
-.box b{display:block;font-size:17px}ul{padding-left:18px}
-.t{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:0 5px;font-size:13px;color:#fff;margin-right:6px}
-.t1{background:#1f8a4c}.t2{background:#5b9b3a}.t3{background:#c98a1a}.t4{background:#c4402f}.t0{background:#8a8a84}
-.mono{font-size:11px;font-weight:600;background:#fff3cd;color:#5c4400;border-radius:6px;padding:1px 5px;vertical-align:middle}
-.alerta{background:#fff3cd;color:#5c4400;border-radius:10px;padding:8px 10px;margin:8px 0}
+:root{--bg:#eef2ef;--card:#fff;--tx:#16201c;--mut:#5d6a64;--ln:#dbe3de;--band:#0f5c4b;--band2:#0b4a3c;
+  --t1:#0f7a4f;--t2:#5f8f27;--t3:#c0820f;--t4:#b4412f;--t0:#8a948f;--warn:#fff1c9;--warntx:#5a4300}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1513;--card:#18201d;--tx:#e8eeea;--mut:#93a19a;--ln:#26302c;
+  --band:#0d3b31;--band2:#0a2f27;--warn:#3a3016;--warntx:#f3dc9b}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);
+  padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+.num{font-variant-numeric:tabular-nums}
+.tk{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:750;letter-spacing:.2px}
+header{position:sticky;top:0;z-index:2;background:var(--bg)}
+.band{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h1{font-size:20px;margin:0;font-weight:750;letter-spacing:-.2px}
+#sobre{background:transparent;color:#d9efe7;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;min-height:34px;font-size:13px}
+#q{width:100%;border:0;border-radius:12px;padding:11px 14px;font:inherit;background:#fff;color:#16201c;min-height:44px}
+.filtros{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px;padding:10px 12px 4px}
+select{font:inherit;font-size:14px;width:100%;min-width:0;text-overflow:ellipsis;padding:7px 24px 7px 11px;border:1px solid var(--ln);border-radius:999px;background:var(--card);
+  color:var(--tx);min-height:36px;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#cont{color:var(--mut);font-size:12px;padding:2px 16px 8px;border-bottom:1px solid var(--ln)}
+main{padding:4px 12px 24px}
+.prat{margin:18px 2px 6px;display:flex;align-items:baseline;gap:8px}
+.prat b{font-size:17px}.prat span{color:var(--mut);font-size:13px}
+.tabua{height:6px;border-radius:3px;margin:2px 0 6px;opacity:.85}
+.card{background:var(--card);border-radius:14px;padding:11px 13px 10px 15px;margin:8px 0;cursor:pointer;position:relative;
+  border:1px solid var(--ln);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cor)}
+.card:active{transform:scale(.99)}
+.l1,.l2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.l1 .tk{font-size:17px}.dy{font-size:17px;font-weight:700}.dy small{font-size:11px;font-weight:500;color:var(--mut);margin-right:3px}
+.l2{color:var(--mut);font-size:13px;margin-top:1px}.l2 .esq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.l3{color:var(--mut);font-size:12px;margin-top:4px}
+.chip{font-size:11px;font-weight:650;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-family:-apple-system,system-ui,sans-serif;letter-spacing:0}
+.mono{background:var(--warn);color:var(--warntx)}
+.tn{color:#fff;background:var(--cor)}
+#det{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:5;padding-bottom:30px}
+.voltar{position:sticky;top:0;background:var(--band);padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;z-index:1}
+.voltar button{background:transparent;border:0;color:#fff;font:inherit;font-weight:600;padding:6px 6px;min-height:36px}
+.hero{background:var(--band);color:#fff;padding:4px 16px 18px}
+.hero .tk{font-size:34px;line-height:1.1}
+.hero .nome{color:#cfe6dd;font-size:13px;margin-top:4px}
+.pill{display:inline-block;margin-top:12px;background:var(--cor);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.sec{padding:0 16px}
+h3{font-size:15px;margin:20px 0 6px}
+.alerta{background:var(--warn);color:var(--warntx);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:14px}
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.check li::before{content:"✕";flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#fff;background:var(--t4)}
+.check li.ok::before{content:"✓";background:var(--t1)}.check li.neutro::before{content:"–";background:var(--t0)}
+dl{margin:0;display:grid;grid-template-columns:1fr auto}
+dt,dd{padding:8px 0;border-bottom:1px solid var(--ln);margin:0;font-size:14px}dt{color:var(--mut)}dd{text-align:right;font-weight:600;padding-left:12px}
+.fonte{color:var(--mut);font-size:12px;margin-top:14px}
+.sobre p,.sobre li{font-size:14px;line-height:1.55}.sobre ul{padding-left:18px}
+button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid #4cc29a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.card:active{transform:none}}
+@media (min-width:700px){main,.sec,.filtros,#cont{max-width:680px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🏢 FII Fundamentalista</h1>
-  <div class="row">
-    <input id="q" placeholder="Buscar FII ou nome" autocomplete="off">
-    <select id="seg"><option value="">Todos os segmentos</option></select>
-    <select id="tier"><option value="1">Tier 1</option><option value="2" selected>Tier 1 e 2</option><option value="3">Tier 1 a 3</option><option value="4">Tier 1 a 4</option><option value="9">Todos (com papel e FoF)</option></select>
-    <select id="ordem"><option value="tier">Tier e tamanho</option><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
-    <button id="sobre" type="button">ℹ️</button>
+  <div class="band">
+    <div class="top"><h1>FII Fundamentalista</h1><button id="sobre" type="button">Como funciona</button></div>
+    <input id="q" placeholder="Buscar por ticker ou nome" autocomplete="off" inputmode="search">
   </div>
-  <div class="mut" id="cont"></div>
+  <div class="filtros">
+    <select id="tier" aria-label="Tier"><option value="1">Tier 1</option><option value="2" selected>Tier 1–2</option><option value="3">Tier 1–3</option><option value="4">Tier 1–4</option><option value="9">Todos</option></select>
+    <select id="seg" aria-label="Segmento"><option value="">Segmentos</option></select>
+    <select id="ordem" aria-label="Ordem"><option value="tier">Por tier</option><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
+  </div>
+  <div id="cont" class="num"></div>
 </header>
 <main id="lista"></main>
 <div id="det"></div>
@@ -50,8 +93,15 @@ const br = (v, c = 2, s = "") => v == null ? "—" : v.toLocaleString("pt-BR", {
 const cmp = v => v == null ? "—" : v >= 1e9 ? br(v / 1e9, 1, " bi") : v >= 1e6 ? br(v / 1e6, 1, " mi") : br(v / 1e3, 0, " mil");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 [...new Set(D.fiis.map(f => f.classe).filter(Boolean))].sort().forEach(t => $("#seg").add(new Option(t, t)));
-const tag = f => `<span class="t t${f.h_tier || 0}">${f.h_tier ? "T" + f.h_tier : "—"}</span>`;
+const cor = t => `--cor:var(--t${t || 0})`;
+const PRAT = {1: ["Tier 1", "prateleira de cima"], 2: ["Tier 2", "boa, com ressalvas"], 3: ["Tier 3", "dá para ter, com peso menor"],
+              4: ["Tier 4", "risco alto: tem que querer muito"], 0: ["Sem tier", "papel e fundos de fundos"]};
 const TIER_TXT = {1: "Tier 1 · prateleira de cima", 2: "Tier 2", 3: "Tier 3", 4: "Tier 4 · risco alto"};
+const card = (f, comTier) => `<div class="card" data-t="${f.ticker}" style="${cor(f.h_tier)}" tabindex="0">
+  <div class="l1"><span class="tk">${f.ticker}${comTier ? `<span class="chip tn">${f.h_tier ? "T" + f.h_tier : "—"}</span>` : ""}${f.mono ? '<span class="chip mono">mono</span>' : ""}${f.h_alerta ? " ⚠️" : ""}</span>
+    <span class="dy num"><small>DY</small>${br(f.dy, 1, "%")}</span></div>
+  <div class="l2"><span class="esq">${esc(f.classe)}, ${esc(f.gestora || "gestora não identificada")}</span><span class="num">P/VP ${br(f.pvp)}</span></div>
+  <div class="l3 num">R$ ${cmp(f.valor_mercado)} de mercado, R$ ${cmp(f.liquidez)} por dia</div></div>`;
 
 function render() {
   const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value;
@@ -61,52 +111,63 @@ function render() {
     : o === "tier" ? ((a.h_tier || 9) - (b.h_tier || 9)) || ((b.valor_mercado || 0) - (a.valor_mercado || 0))
     : (b[o] ?? -1) - (a[o] ?? -1));
   $("#cont").textContent = `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
-  $("#lista").innerHTML = l.slice(0, 300).map(f => `<div class="card" data-t="${f.ticker}">
-    <div class="l1"><span>${tag(f)}${f.ticker}${f.h_alerta ? " ⚠️" : ""}${f.mono ? ' <span class="mono">🏢 mono</span>' : ""}</span><span>DY ${br(f.dy, 1, "%")} · P/VP ${br(f.pvp)}</span></div>
-    <div class="l2">${esc(f.classe)} · ${esc(f.gestora || "gestora ?")} · R$ ${cmp(f.valor_mercado)} · liq. R$ ${cmp(f.liquidez)}/dia</div></div>`).join("");
+  l = l.slice(0, 300);
+  if (o !== "tier") { $("#lista").innerHTML = l.map(f => card(f, true)).join(""); return; }
+  const grupos = {};
+  l.forEach(f => (grupos[f.h_tier || 0] ||= []).push(f));
+  $("#lista").innerHTML = [1, 2, 3, 4, 0].filter(t => grupos[t]).map(t => `
+    <div class="prat" style="${cor(t)}"><b style="color:var(--cor)">${PRAT[t][0]}</b><span>${PRAT[t][1]} · ${grupos[t].length}</span></div>
+    <div class="tabua" style="background:var(--t${t})"></div>
+    ${grupos[t].map(f => card(f, false)).join("")}`).join("") || '<p class="fonte">Nenhum FII com esses filtros. Tente ampliar o tier ou limpar a busca.</p>';
 }
 
+function tela(html) {
+  $("#det").innerHTML = `<div class="voltar"><button onclick="history.back()">← Voltar</button></div>${html}`;
+  $("#det").style.display = "block"; $("#det").scrollTop = 0;
+}
 function abrir(t) {
   const f = D.fiis.find(x => x.ticker === t);
-  const itens = f.h_tier ? (f.h_falhas.length ? f.h_falhas.map(x => `<li class="bad">❌ ${esc(x)}</li>`).join("")
-      : '<li class="ok">✅ Passa em todos os itens do checklist</li>') : "<li>Fundos de papel e FoF ainda não têm tier.</li>";
-  $("#det").innerHTML = `<button onclick="history.back()">← Voltar</button>
-    <h2>${tag(f)}${f.ticker}</h2><div class="mut">${esc(f.nome)}<br>${esc(f.classe)} · ${esc(f.tipo)} · gestora ${esc(f.gestora || "não identificada")}<br>adm. ${esc(f.administrador || "")}</div>
-    <h3>🎚️ ${TIER_TXT[f.h_tier] || "sem tier"}</h3>
+  const itens = f.h_tier ? (f.h_falhas.length ? f.h_falhas.map(x => `<li>${esc(x)}</li>`).join("")
+      : '<li class="ok">Passa em todos os itens do checklist</li>') : '<li class="neutro">Fundos de papel e FoF ainda não têm tier.</li>';
+  const n = (r, v) => `<dt>${r}</dt><dd class="num">${v}</dd>`;
+  tela(`<div class="hero" style="${cor(f.h_tier)}"><div class="tk">${f.ticker}</div>
+      <div class="nome">${esc(f.nome)}</div>
+      <span class="pill">${TIER_TXT[f.h_tier] || "Sem tier"}</span></div>
+    <div class="sec">
     ${f.h_alerta ? `<div class="alerta">⚠️ ${esc(f.h_alerta)}</div>` : ""}
     ${f.mono ? `<div class="alerta">🏢 ${esc(f.mono)}. Se o inquilino sair ou o imóvel perder valor, o fundo inteiro sente. Só como parte de uma minicarteira de monoimóveis.</div>` : ""}
-    <ul>${itens}</ul>
-    <div class="grid">
-      <div class="box">Cotação<b>R$ ${br(f.cotacao)}</b></div><div class="box">DY 12m<b>${br(f.dy, 1, "%")}</b></div>
-      <div class="box">P/VP<b>${br(f.pvp)}</b></div><div class="box">Liquidez/dia<b>R$ ${cmp(f.liquidez)}</b></div>
-      <div class="box">Alavancagem<b>${br(f.alavancagem, 0, "%")}</b></div><div class="box">Histórico<b>${br(f.idade_anos, 0, " anos")}</b></div>
-      <div class="box">Vacância<b>${br(f.vacancia, 1, "%")}</b></div><div class="box">Imóveis / estados<b>${br(f.n_imoveis, 0)} / ${br(f.n_uf, 0)}</b></div>
-      <div class="box">Maior imóvel (% receita)<b>${br(f.maior_receita, 0, "%")}</b></div><div class="box">Imóveis vendidos em 3 anos<b>${br(f.n_vendas_3a ?? 0, 0)}</b></div>
-      <div class="box">Valor de mercado<b>R$ ${cmp(f.valor_mercado)}</b></div><div class="box">Cotistas<b>${br(f.cotistas, 0)}</b></div>
-      <div class="box">VP/cota em 3 anos<b>${br(f.var_vp_3a, 1, "%")}</b></div><div class="box">Ativo em imóveis / papel / FIIs<b>${br(f.pct_imoveis, 0)} / ${br(f.pct_papel, 0)} / ${br(f.pct_cotas_fii, 0)}%</b></div>
-    </div>
-    <p class="mut">Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p>`;
-  $("#det").style.display = "block"; $("#det").scrollTop = 0;
+    <h3>Checklist</h3><ul class="check">${itens}</ul>
+    <h3>Números</h3><dl>
+      ${n("Cotação", "R$ " + br(f.cotacao))}${n("DY 12 meses", br(f.dy, 1, "%"))}${n("P/VP", br(f.pvp))}
+      ${n("Liquidez por dia", "R$ " + cmp(f.liquidez))}${n("Valor de mercado", "R$ " + cmp(f.valor_mercado))}${n("Cotistas", br(f.cotistas, 0))}
+      ${n("Alavancagem", br(f.alavancagem, 0, "%"))}${n("Histórico", br(f.idade_anos, 0, " anos"))}${n("Vacância", br(f.vacancia, 1, "%"))}
+      ${n("Imóveis / estados", br(f.n_imoveis, 0) + " / " + br(f.n_uf, 0))}${n("Maior imóvel, % da receita", br(f.maior_receita, 0, "%"))}
+      ${n("Imóveis vendidos em 3 anos", br(f.n_vendas_3a ?? 0, 0))}${n("VP por cota em 3 anos", br(f.var_vp_3a, 1, "%"))}
+      ${n("Ativo em imóveis / papel / FIIs", br(f.pct_imoveis, 0) + " / " + br(f.pct_papel, 0) + " / " + br(f.pct_cotas_fii, 0) + "%")}
+    </dl>
+    <p class="fonte">${esc(f.classe)}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
+      Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p></div>`);
   history.pushState({d: t}, "");
 }
 function sobre() {
-  $("#det").innerHTML = `<button onclick="history.back()">← Voltar</button><h2>Como funciona o Tier</h2>
+  tela(`<div class="hero"><div class="tk" style="font-size:26px">Como funciona o Tier</div></div><div class="sec sobre">
   <p>É o checklist do método das prateleiras do Holder virado fórmula. Um bom FII de tijolo tem:</p>
   <ul><li>pouca alavancagem (ideal zero; até 20% aceitável)</li><li>mais de 5 anos de histórico</li>
   <li>baixo giro da carteira</li><li>gestora ilibada e especializada</li><li>imóveis com baixa vacância</li>
   <li>diversificação (monoimóvel ou até 3 imóveis vai para o Tier 4: "tem que querer muito")</li><li>porte para ter liquidez</li>
   <li>propósito claro: sem misturar imóveis com CRI e cotas de outros FIIs</li></ul>
-  <p><b>Tier 1</b> gabaritou · <b>Tier 2</b> falhou em 1–2 itens · <b>Tier 3</b> em 3–4 · <b>Tier 4</b> em mais, ou tem risco grave (alavancagem acima de 20%, ou 30% em shoppings, fundo fechado, sem liquidez, liquidação, monoinquilino com contrato perto do fim).</p>
+  <p><b>Tier 1</b> gabaritou. <b>Tier 2</b> falhou em 1–2 itens, <b>Tier 3</b> em 3–4. <b>Tier 4</b> falhou em mais, ou tem risco grave (alavancagem acima de 20%, ou 30% em shoppings, fundo fechado, sem liquidez, liquidação, monoinquilino com contrato perto do fim).</p>
   <p>Em <b>shoppings</b> o rigor é menor: alavancagem de 20–30% conta como uma falha, e ter cotas de outros FIIs de shopping não é mistura.</p>
   <p><b>Peso na carteira</b>, dentro de cada segmento: X no Tier 1, X/2 no Tier 2, X/3 no Tier 3 e algo como 1,5% no Tier 4.</p>
   <p>Taxa de administração não entra (o mercado já precifica). Papel e FoF ainda não têm tier.</p>
-  <p class="mut">Comparado com as listas do Holder de logística, lajes e shoppings: tier exato em 52 de 65 fundos, nenhum a mais de um tier de distância.</p>`;
-  $("#det").style.display = "block"; $("#det").scrollTop = 0; history.pushState({d: "sobre"}, "");
+  <p class="fonte">Comparado com as listas do Holder de logística, lajes e shoppings: tier exato em 52 de 65 fundos, nenhum a mais de um tier de distância.</p></div>`);
+  history.pushState({d: "sobre"}, "");
 }
 $("#sobre").addEventListener("click", sobre);
 function fechar() { $("#det").style.display = "none"; }
 window.addEventListener("popstate", fechar);
 $("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
+$("#lista").addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") abrir(c.dataset.t); });
 ["#q", "#seg", "#tier", "#ordem"].forEach(s => $(s).addEventListener("input", render));
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
