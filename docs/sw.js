@@ -1,7 +1,7 @@
 /* Rede primeiro, cache como reserva: com sinal você pega sempre a versão mais nova
    (os dados são regerados periodicamente); sem sinal o app continua abrindo. */
-const CACHE = "fii-v2";
-const ARQUIVOS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "fii-v3";
+const ARQUIVOS = ["./", "./index.html", "./manifest.json", "./fii-icon-192.png", "./fii-icon-512.png", "./fii-apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
