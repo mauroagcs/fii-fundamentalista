@@ -30,7 +30,6 @@ select{font:inherit;font-size:14px;width:100%;min-width:0;text-overflow:ellipsis
   color:var(--tx);min-height:36px;appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
   background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
-#cont{color:var(--mut);font-size:12px;padding:2px 16px 8px;border-bottom:1px solid var(--ln)}
 main{padding:4px 12px 24px}
 .prat{margin:18px 2px 6px;display:flex;align-items:baseline;gap:8px}
 .prat b{font-size:17px}.prat span{color:var(--mut);font-size:13px}
@@ -68,7 +67,25 @@ dt,dd{padding:8px 0;border-bottom:1px solid var(--ln);margin:0;font-size:14px}dt
 .sobre p,.sobre li{font-size:14px;line-height:1.55}.sobre ul{padding-left:18px}
 button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid #4cc29a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.card:active{transform:none}}
-@media (min-width:700px){main,.sec,.filtros,#cont{max-width:680px;margin-left:auto;margin-right:auto}}
+@media (min-width:700px){main,.sec,.filtros,.controw{max-width:680px;margin-left:auto;margin-right:auto}}
+.controw{display:flex;align-items:center;gap:8px;padding:2px 12px 8px 16px;border-bottom:1px solid var(--ln)}
+#cont{flex:1;min-width:0;color:var(--mut);font-size:12px}
+.mini{flex:0 0 auto;font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.mini[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.estrela{color:#e0a100;margin-left:4px}
+.favbtn{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;font:inherit;font-size:14px;font-weight:600;padding:6px 14px;min-height:36px;margin:12px 0 0 8px}
+.favbtn[aria-pressed=true]{background:#fff;color:var(--band)}
+#folha{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}
+#folha.on{display:flex}
+#folha .caixa{background:var(--bg);width:100%;max-width:680px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#folha h2{font-size:18px;margin:0 0 4px}
+.formatos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:12px 0}
+.formatos button{font:inherit;font-size:13px;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:4px}
+.formatos button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff;font-weight:600}
+#folha textarea{width:100%;height:180px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--card);color:var(--tx);resize:vertical}
+.acoes{display:flex;gap:8px;margin-top:10px}
+.acoes button{flex:1;font:inherit;font-weight:700;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.acoes .pri{background:var(--band);border-color:var(--band);color:#fff}
 </style>
 </head>
 <body>
@@ -82,10 +99,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visibl
     <select id="seg" aria-label="Segmento"><option value="">Segmentos</option></select>
     <select id="ordem" aria-label="Ordem"><option value="tier">Por tier</option><option value="dy">Maior DY</option><option value="pvp">Menor P/VP</option><option value="liquidez">Mais líquido</option></select>
   </div>
-  <div id="cont" class="num"></div>
+  <div class="controw"><span id="cont" class="num"></span>
+    <button class="mini" id="soFav" type="button" aria-pressed="false">★ Favoritos</button>
+    <button class="mini" id="copiar" type="button">Copiar</button></div>
 </header>
 <main id="lista"></main>
 <div id="det"></div>
+<div id="folha" role="dialog" aria-modal="true" aria-labelledby="ftit"><div class="caixa">
+  <h2 id="ftit"></h2><div class="fonte" id="fsub" style="margin:0"></div>
+  <div class="formatos"><button type="button" data-f="linhas" aria-pressed="true">Um por linha</button><button type="button" data-f="virgula" aria-pressed="false">Separados por vírgula</button><button type="button" data-f="planilha" aria-pressed="false">Com dados (planilha)</button></div>
+  <textarea id="ftexto" readonly wrap="off" aria-label="Lista para copiar"></textarea>
+  <div class="acoes"><button type="button" id="fechar">Fechar</button><button type="button" class="pri" id="fcopiar">Copiar</button></div>
+</div></div>
 <script>
 const D = /*__DADOS__*/null;
 const $ = s => document.querySelector(s);
@@ -93,12 +118,16 @@ const br = (v, c = 2, s = "") => v == null ? "—" : v.toLocaleString("pt-BR", {
 const cmp = v => v == null ? "—" : v >= 1e9 ? br(v / 1e9, 1, " bi") : v >= 1e6 ? br(v / 1e6, 1, " mi") : br(v / 1e3, 0, " mil");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 [...new Set(D.fiis.map(f => f.classe).filter(Boolean))].sort().forEach(t => $("#seg").add(new Option(t, t)));
+let FAV = {};
+try { FAV = JSON.parse(localStorage.getItem("fiifund_fav_v1") || "{}") || {}; } catch (e) {}
+const salvarFav = () => { try { localStorage.setItem("fiifund_fav_v1", JSON.stringify(FAV)); } catch (e) {} };
+let soFav = false, ultima = [];
 const cor = t => `--cor:var(--t${t || 0})`;
 const PRAT = {1: ["Tier 1", "prateleira de cima"], 2: ["Tier 2", "boa, com ressalvas"], 3: ["Tier 3", "dá para ter, com peso menor"],
               4: ["Tier 4", "risco alto: tem que querer muito"], 0: ["Sem tier", "papel e fundos de fundos"]};
 const TIER_TXT = {1: "Tier 1 · prateleira de cima", 2: "Tier 2", 3: "Tier 3", 4: "Tier 4 · risco alto"};
 const card = (f, comTier) => `<div class="card" data-t="${f.ticker}" style="${cor(f.h_tier)}" tabindex="0">
-  <div class="l1"><span class="tk">${f.ticker}${comTier ? `<span class="chip tn">${f.h_tier ? "T" + f.h_tier : "—"}</span>` : ""}${f.mono ? '<span class="chip mono">mono</span>' : ""}${f.h_alerta ? " ⚠️" : ""}</span>
+  <div class="l1"><span class="tk">${f.ticker}${FAV[f.ticker] ? '<span class="estrela" aria-label="favorito">★</span>' : ""}${comTier ? `<span class="chip tn">${f.h_tier ? "T" + f.h_tier : "—"}</span>` : ""}${f.mono ? '<span class="chip mono">mono</span>' : ""}${f.h_alerta ? " ⚠️" : ""}</span>
     <span class="dy num"><small>DY</small>${br(f.dy, 1, "%")}</span></div>
   <div class="l2"><span class="esq">${esc(f.segmento_txt || f.classe)}, ${esc(f.gestora || "gestora não identificada")}</span><span class="num">P/VP ${br(f.pvp)}</span></div>
   <div class="l3 num">R$ ${cmp(f.valor_mercado)} de mercado, R$ ${cmp(f.liquidez)} por dia</div></div>`;
@@ -106,11 +135,13 @@ const card = (f, comTier) => `<div class="card" data-t="${f.ticker}" style="${co
 function render() {
   const q = $("#q").value.trim().toUpperCase(), sg = $("#seg").value, tm = +$("#tier").value, o = $("#ordem").value;
   let l = D.fiis.filter(f => (!q || f.ticker.includes(q) || (f.nome || "").toUpperCase().includes(q))
-    && (!sg || f.classe === sg) && (tm === 9 || (f.h_tier && f.h_tier <= tm)));
+    && (!sg || f.classe === sg) && (soFav ? FAV[f.ticker] : (tm === 9 || (f.h_tier && f.h_tier <= tm))));
   l.sort((a, b) => o === "pvp" ? (a.pvp ?? 99) - (b.pvp ?? 99)
     : o === "tier" ? ((a.h_tier || 9) - (b.h_tier || 9)) || ((b.valor_mercado || 0) - (a.valor_mercado || 0))
     : (b[o] ?? -1) - (a[o] ?? -1));
-  $("#cont").textContent = `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
+  ultima = l;
+  $("#cont").textContent = soFav ? `${l.length} favorito${l.length === 1 ? "" : "s"}` : `${l.length} de ${D.fiis.length} FIIs · dados de ${(D.atualizado || "").slice(0, 10)}`;
+  $("#copiar").disabled = !l.length;
   l = l.slice(0, 300);
   if (o !== "tier") { $("#lista").innerHTML = l.map(f => card(f, true)).join(""); return; }
   const grupos = {};
@@ -118,7 +149,7 @@ function render() {
   $("#lista").innerHTML = [1, 2, 3, 4, 0].filter(t => grupos[t]).map(t => `
     <div class="prat" style="${cor(t)}"><b style="color:var(--cor)">${PRAT[t][0]}</b><span>${PRAT[t][1]} · ${grupos[t].length}</span></div>
     <div class="tabua" style="background:var(--t${t})"></div>
-    ${grupos[t].map(f => card(f, false)).join("")}`).join("") || '<p class="fonte">Nenhum FII com esses filtros. Tente ampliar o tier ou limpar a busca.</p>';
+    ${grupos[t].map(f => card(f, false)).join("")}`).join("") || (soFav ? '<p class="fonte">Nenhum favorito ainda. Abra um fundo e toque em ☆ Favoritar.</p>' : '<p class="fonte">Nenhum FII com esses filtros. Tente ampliar o tier ou limpar a busca.</p>');
 }
 
 function tela(html) {
@@ -132,7 +163,7 @@ function abrir(t) {
   const n = (r, v) => `<dt>${r}</dt><dd class="num">${v}</dd>`;
   tela(`<div class="hero" style="${cor(f.h_tier)}"><div class="tk">${f.ticker}</div>
       <div class="nome">${esc(f.nome)}</div>
-      <span class="pill">${TIER_TXT[f.h_tier] || "Sem tier"}</span></div>
+      <span class="pill">${TIER_TXT[f.h_tier] || "Sem tier"}</span><button class="favbtn" id="favbtn" type="button" aria-pressed="${!!FAV[t]}">${FAV[t] ? "★ Favorito" : "☆ Favoritar"}</button></div>
     <div class="sec">
     ${f.h_alerta ? `<div class="alerta">⚠️ ${esc(f.h_alerta)}</div>` : ""}
     ${f.mono ? `<div class="alerta">🏢 ${esc(f.mono)}. Se o inquilino sair ou o imóvel perder valor, o fundo inteiro sente. Só como parte de uma minicarteira de monoimóveis.</div>` : ""}
@@ -147,6 +178,12 @@ function abrir(t) {
     </dl>
     <p class="fonte">${esc(f.segmento_txt || f.classe)}${f.segmento_txt && f.segmento_txt !== f.classe ? ` (segmento ${esc(f.classe)})` : ""}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
       Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p></div>`);
+  $("#favbtn").addEventListener("click", () => {
+    if (FAV[t]) delete FAV[t]; else FAV[t] = 1;
+    salvarFav();
+    const b = $("#favbtn"); b.setAttribute("aria-pressed", !!FAV[t]); b.textContent = FAV[t] ? "★ Favorito" : "☆ Favoritar";
+    render();
+  });
   history.pushState({d: t}, "");
 }
 function sobre() {
@@ -169,6 +206,42 @@ window.addEventListener("popstate", fechar);
 $("#lista").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(c.dataset.t); });
 $("#lista").addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") abrir(c.dataset.t); });
 ["#q", "#seg", "#tier", "#ordem"].forEach(s => $(s).addEventListener("input", render));
+$("#soFav").addEventListener("click", () => { soFav = !soFav; $("#soFav").setAttribute("aria-pressed", soFav); render(); });
+
+/* ---------- copiar lista ---------- */
+let formato = "linhas";
+const n2 = (v, c) => v == null ? "" : v.toLocaleString("pt-BR", {minimumFractionDigits: c, maximumFractionDigits: c, useGrouping: false});
+function textoLista() {
+  if (formato === "linhas") return ultima.map(f => f.ticker).join("\n");
+  if (formato === "virgula") return ultima.map(f => f.ticker).join(", ");
+  const cab = ["Ticker", "Tier", "Segmento", "Gestora", "Cotação", "DY 12m (%)", "P/VP", "Liquidez (R$/dia)", "Valor de mercado (R$)", "Alavancagem (%)", "Vacância (%)", "Monoimóvel"];
+  return [cab.join("\t"), ...ultima.map(f => [f.ticker, f.h_tier || "", f.segmento_txt || f.classe, f.gestora || "", n2(f.cotacao, 2), n2(f.dy, 1),
+    n2(f.pvp, 2), n2(f.liquidez, 0), n2(f.valor_mercado, 0), n2(f.alavancagem, 0), n2(f.vacancia, 1), f.mono ? "sim" : ""].join("\t"))].join("\n");
+}
+function atualizarFolha() {
+  document.querySelectorAll(".formatos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === formato));
+  $("#ftexto").value = textoLista();
+  $("#fcopiar").textContent = "Copiar";
+}
+function abrirFolha() {
+  $("#ftit").textContent = `Copiar ${ultima.length} ${soFav ? "favorito" : "fundo"}${ultima.length === 1 ? "" : "s"}`;
+  $("#fsub").textContent = soFav ? "Seus favoritos, na ordem da tela." : "Todos os fundos do filtro atual, na ordem da tela.";
+  atualizarFolha(); $("#folha").classList.add("on");
+}
+const fecharFolha = () => $("#folha").classList.remove("on");
+$("#copiar").addEventListener("click", abrirFolha);
+$("#fechar").addEventListener("click", fecharFolha);
+$("#folha").addEventListener("click", e => { if (e.target.id === "folha") fecharFolha(); });
+document.querySelectorAll(".formatos button").forEach(b => b.addEventListener("click", () => { formato = b.dataset.f; atualizarFolha(); }));
+$("#fcopiar").addEventListener("click", async () => {
+  const t = $("#ftexto"), b = $("#fcopiar");
+  let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) {
+    t.focus(); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {}
+  }
+  b.textContent = ok ? "Copiado ✓" : "Selecionado: copie pelo menu";
+});
+
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
