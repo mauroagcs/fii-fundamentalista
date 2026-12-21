@@ -72,6 +72,15 @@ def ler_trimestral() -> pd.DataFrame:
     return _ler("trimestral")
 
 
+def salvar_imoveis(imoveis: pd.DataFrame, setores: pd.DataFrame) -> None:
+    _salvar("imoveis", imoveis)
+    _salvar("inquilinos_setor", setores)
+
+
+def ler_imoveis() -> tuple[pd.DataFrame, pd.DataFrame]:
+    return _ler("imoveis"), _ler("inquilinos_setor")
+
+
 def ler_favoritas() -> pd.DataFrame:
     with closing(conectar()) as con:
         return pd.read_sql("SELECT ticker, nota, adicionada_em FROM favoritas", con)

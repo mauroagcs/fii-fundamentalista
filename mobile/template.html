@@ -86,6 +86,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visibl
 .acoes{display:flex;gap:8px;margin-top:10px}
 .acoes button{flex:1;font:inherit;font-weight:700;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
 .acoes .pri{background:var(--band);border-color:var(--band);color:#fff}
+.imv{list-style:none;padding:0;margin:0}
+.imv li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.imv .in{min-width:0}.imv b{font-weight:650;font-size:14px;display:block;overflow-wrap:anywhere}
+.imv .sub{color:var(--mut);font-size:12px}
+.imv .pc{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}.imv .pc small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.vac{color:var(--t4)}
+.setor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.setor .barra{grid-column:1/-1;height:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+.setor .barra i{display:block;height:100%;background:var(--band)}
+@media (prefers-color-scheme:dark){.setor .barra i{background:#4cc29a}}
+.mais{font:inherit;font-size:14px;font-weight:600;min-height:40px;width:100%;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -156,6 +167,26 @@ function tela(html) {
   $("#det").innerHTML = `<div class="voltar"><button onclick="history.back()">← Voltar</button></div>${html}`;
   $("#det").style.display = "block"; $("#det").scrollTop = 0;
 }
+const m2 = v => v == null ? "" : v >= 1e4 ? br(v / 1e3, 0, " mil m²") : br(v, 0, " m²");
+function blocoImoveis(f) {
+  const v = f.imv;
+  if (!v || !v.im.length) return "";
+  const linha = ([nome, local, rec, vac, part, area, classe]) => `<li><div class="in"><b>${esc(nome)}</b>
+    <span class="sub">${[local && esc(local), m2(area), part != null && `fundo tem ${br(part, part % 1 ? 1 : 0, "%")}`, classe && esc(classe)].filter(Boolean).join(" · ")}${vac ? ` · <span class="${vac >= 10 ? "vac" : ""}">vacância ${br(vac, vac < 10 ? 1 : 0, "%")}</span>` : ""}</span></div>
+    <div class="pc num">${rec != null ? br(rec, rec < 10 ? 1 : 0, "%") : "—"}<small>da receita</small></div></li>`;
+  const N = 10, resto = v.im.length - N;
+  let h = `<h3>Imóveis (${v.n})</h3><ul class="imv" id="imvl">${v.im.slice(0, N).map(linha).join("")}</ul>`;
+  if (resto > 0) h += `<ul class="imv" id="imvr" hidden>${v.im.slice(N).map(linha).join("")}</ul><button class="mais" id="imvmais" type="button" aria-expanded="false">Ver mais ${resto}</button>`;
+  if (v.n > v.im.length) h += `<p class="fonte">Mostrando os ${v.im.length} de maior receita.</p>`;
+  if (v.st && v.st.length) {
+    const top = v.st.slice(0, 8), soma = v.st.reduce((a, x) => a + x[1], 0), outros = v.st.slice(8).reduce((a, x) => a + x[1], 0);
+    const mx = Math.max(...top.map(x => x[1]));
+    h += `<h3>Inquilinos por setor</h3>${top.map(([s, p]) => `<div class="setor"><span>${esc(s)}</span><span class="num">${br(p, p < 10 ? 1 : 0, "%")}</span><div class="barra"><i style="width:${p / mx * 100}%"></i></div></div>`).join("")}
+      ${outros > 0.05 ? `<div class="setor"><span>Outros ${v.st.length - 8} setores</span><span class="num">${br(outros, 1, "%")}</span></div>` : ""}
+      <p class="fonte">% da receita do fundo. ${soma < 90 ? `O administrador classificou ${br(soma, 0, "%")} da receita; o resto veio sem setor.` : ""}</p>`;
+  }
+  return h + `<p class="fonte">Informe trimestral da CVM de ${v.em.split("-").reverse().join("/")}. A CVM não traz o nome nem o número de inquilinos; a fatia do fundo no imóvel aparece só quando o administrador a informa.</p>`;
+}
 function abrir(t) {
   const f = D.fiis.find(x => x.ticker === t);
   const itens = f.h_tier ? (f.h_falhas.length ? f.h_falhas.map(x => `<li>${esc(x)}</li>`).join("")
@@ -176,8 +207,13 @@ function abrir(t) {
       ${n("Imóveis vendidos em 3 anos", br(f.n_vendas_3a ?? 0, 0))}${n("VP por cota em 3 anos", br(f.var_vp_3a, 1, "%"))}
       ${n("Ativo em imóveis / papel / FIIs", br(f.pct_imoveis, 0) + " / " + br(f.pct_papel, 0) + " / " + br(f.pct_cotas_fii, 0) + "%")}
     </dl>
+    ${blocoImoveis(f)}
     <p class="fonte">${esc(f.segmento_txt || f.classe)}${f.segmento_txt && f.segmento_txt !== f.classe ? ` (segmento ${esc(f.classe)})` : ""}, ${esc(f.tipo)}. Gestora ${esc(f.gestora || "não identificada")}; administrador ${esc(f.administrador || "—")}.
       Segmento declarado à CVM: ${esc(f.segmento_declarado || "—")}. Fontes: Fundamentus e informes mensais e trimestrais da CVM.</p></div>`);
+  $("#imvmais")?.addEventListener("click", e => {
+    const r = $("#imvr"), ab = r.hidden; r.hidden = !ab;
+    e.target.setAttribute("aria-expanded", ab); e.target.textContent = ab ? "Ver menos" : `Ver mais ${r.children.length}`;
+  });
   $("#favbtn").addEventListener("click", () => {
     if (FAV[t]) delete FAV[t]; else FAV[t] = 1;
     salvarFav();

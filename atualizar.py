@@ -24,9 +24,12 @@ def main() -> None:
         h = cvm_fii.baixar()
         db.salvar_historico(h)
         print(f"{h['raiz'].nunique()} FIIs com histórico na CVM ({len(h)} informes).")
-        mapa = h.drop_duplicates("cnpj").set_index("cnpj")["raiz"]
-        tri = cvm_trimestral.baixar(mapa)
+        # ISIN mais recente de cada CNPJ: ticker que mudou (FEXC -> BTCI) e informe preenchido com o ISIN de
+        # outro fundo por alguns meses (Península com o do XPML) não juntam imóveis de fundos diferentes
+        mapa = h.sort_values("mes").drop_duplicates("cnpj", keep="last").set_index("cnpj")["raiz"]
+        tri, imoveis, setores = cvm_trimestral.baixar(mapa, detalhe=True)
         db.salvar_trimestral(tri)
+        db.salvar_imoveis(imoveis, setores)
         print(f"{tri['n_imoveis'].notna().sum()} FIIs com lista de imóveis (informe trimestral).")
 
 

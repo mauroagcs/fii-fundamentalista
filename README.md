@@ -10,7 +10,12 @@ app desktop em Streamlit e prévia mobile (PWA) publicada no GitHub Pages a part
 |---|---|
 | Fundamentus (`fii_resultado.php`) | cotação, DY 12m, P/VP, FFO yield, valor de mercado, liquidez, nº de imóveis, preço e aluguel por m², cap rate, vacância |
 | CVM — informes mensais de FII (dados abertos, 5 anos) | patrimônio, VP por cota, DY do mês, cotistas, passivo (alavancagem), mandato, segmento, administrador, composição do ativo |
-| CVM — informes trimestrais de FII (4 anos) | lista de imóveis (vacância e fatia da receita de cada um, estado), vendas de imóveis |
+| CVM — informes trimestrais de FII (4 anos) | lista de imóveis (vacância e fatia da receita de cada um, estado), vendas de imóveis, setores dos inquilinos (% da receita) |
+
+**Imóveis na ficha (celular)**: nome, cidade/UF (tirada do endereço livre, nem sempre acha), área, % da receita,
+vacância e, quando o administrador escreve no nome ou nas características, a fatia do fundo no imóvel ("Shopping X - 30%").
+A CVM não publica nome nem número de inquilinos: só o setor de atuação, com o peso na receita.
+O mapa CNPJ → ticker usa o ISIN mais recente de cada CNPJ (fundos que trocaram de ticker e informes com ISIN errado).
 
 O ticker é ligado à CVM pela raiz do ISIN (`BRHGLGCTF004` → `HGLG`). Depois da Resolução CVM 175
 o mesmo FII aparece como "Fundo" e como "Classe" (CNPJs diferentes): o app junta os dois numa

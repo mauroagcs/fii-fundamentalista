@@ -28,11 +28,48 @@ def _limpo(v):
     return v
 
 
+MAX_IMOVEIS = 40  # por fundo: os de maior receita (fundos residenciais chegam a centenas de unidades)
+
+
+def _r(v, c=1):
+    v = _limpo(v)
+    return None if v is None else round(float(v), c)
+
+
+def montar_imoveis(raizes: set[str]) -> dict[str, dict]:
+    """Por raiz: im = [[nome, local, % receita, vacância %, participação %, área m², classe]], st = [[setor, %]]."""
+    im, st = db.ler_imoveis()
+    out: dict[str, dict] = {}
+    if im.empty:
+        return out
+    im = im[im["raiz"].isin(raizes)].copy()
+    tri = db.ler_trimestral()
+    if not tri.empty:  # vacância informada em pontos percentuais: descartada (ver cvm_trimestral.agregar)
+        suspeitas = set(tri.loc[tri["vacancia_suspeita"].astype(bool), "raiz"])
+        im.loc[im["raiz"].isin(suspeitas), "vacancia"] = None
+    im.loc[im["receita"] < 0, "receita"] = None
+    for raiz, g in im.groupby("raiz", sort=False):
+        g = g.sort_values(["receita", "area"], ascending=False, na_position="last")
+        cl = g["classe"].fillna("")
+        out[raiz] = {
+            "im": [[r.nome, _limpo(r.local), _r(r.receita), _r(r.vacancia), _r(r.participacao, 2), _r(r.area, 0),
+                    "" if c == "renda acabados" else c] for r, c in zip(g.head(MAX_IMOVEIS).itertuples(), cl.head(MAX_IMOVEIS))],
+            "n": len(g), "em": g["data"].iloc[0],
+        }
+    if not st.empty:
+        for raiz, g in st[st["raiz"].isin(out.keys())].groupby("raiz"):
+            out[raiz]["st"] = [[r.setor, _r(r.pct)] for r in g.itertuples()]
+    return out
+
+
 def dados() -> dict:
     t = dados_app.tabela()
     fiis = [{k: _limpo(r.get(k)) for k in CAMPOS} for r in t.to_dict("records")]
+    imoveis = montar_imoveis({f["ticker"][:4] for f in fiis})
     for f in fiis:
         f["h_falhas"] = list(f["h_falhas"] or [])
+        if f["ticker"][:4] in imoveis:
+            f["imv"] = imoveis[f["ticker"][:4]]
     return {"fiis": fiis, "atualizado": db.meta_get("mercado_em"), "cvm": db.meta_get("historico_em")}
 
 

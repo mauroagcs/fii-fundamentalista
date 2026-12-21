@@ -35,7 +35,11 @@ def ler_zip(conteudo: bytes, ano: int) -> dict[str, pd.DataFrame]:
         return {
             "geral": _ler(zf, "geral", ano, ["CNPJ_Fundo_Classe", "Data_Referencia", "Codigo_ISIN", "Data_Funcionamento"]),
             "imovel": _ler(zf, "imovel", ano, ["CNPJ_Fundo_Classe", "Data_Referencia", "Versao", "Classe", "Nome_Imovel",
-                                               "Endereco", "Percentual_Vacancia", "Percentual_Receitas_FII"]),
+                                               "Endereco", "Area", "Outras_Caracteristicas_Relevantes",
+                                               "Percentual_Vacancia", "Percentual_Receitas_FII"]),
+            "inquilino": _ler(zf, "imovel_renda_acabado_inquilino", ano,
+                              ["CNPJ_Fundo_Classe", "Data_Referencia", "Versao", "Nome_Imovel", "Setor_Atuacao",
+                               "Percentual_Receitas_FII"]),
             "resultado": _ler(zf, "resultado_contabil_financeiro", ano,
                               ["CNPJ_Fundo_Classe", "Data_Referencia", "Versao", "Receita_Venda_Investimento_Contabil",
                                "Receita_Aluguel_Investimento_Financeiro"]),
@@ -91,7 +95,98 @@ def agregar(partes: dict[str, pd.DataFrame], cnpj_raiz: pd.Series, desde: str) -
     return a.reset_index()
 
 
-def baixar(cnpj_raiz: pd.Series, anos: int = ANOS, hoje: date | None = None) -> pd.DataFrame:
+RE_LOCAL = re.compile(r"([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'-]{1,40}?)\s*(?:-|/|,|\()\s*(" + "|".join(UFS) + r")\b")
+RE_PART = re.compile(r"(\d{1,3}(?:[.,]\d+)?)\s*%")
+RE_PART_TXT = re.compile(r"(particip|detém|detem|fração|fracao|aquisição de|adquirid|propriedade|possui)", re.I)
+SETOR_LIXO = re.compile(r"^(setor\s*\w*|-+|n/?a|vago|vaga|vacante|0|nan|não se aplica|nao se aplica)$", re.I)
+NAO_LOCAL = {"SEM COMPLEMENTO", "BRASIL", "CEP", "SALA", "LOJA", "BLOCO", "TORRE", "LOTE", "QUADRA", "CENTRO",
+             "ZONA RURAL", "ZONA URBANA", "N/A", "NA", "NÃO POSSUI INFORMAÇÃO APRESENTADA", "S/N"}
+RE_LOGRADOURO = re.compile(r"^(r\.?|rua|av\.?|avenida|al\.?|alameda|rod\.?|rodovia|estr\.?|estrada|pça\.?|praça|travessa|tv\.?|"
+                           r"largo|via|bairro|parque|jardim|jd\.?|vila|km|quadra|lote|loja|sala|conjunto|cj\.?|andar|bloco)\b", re.I)
+
+
+def _titulo(txt: str) -> str:
+    return re.sub(r"\b(De|Da|Do|Das|Dos|E)\b", lambda m: m.group(1).lower(), txt.title())
+
+
+def local_resumido(endereco) -> str | None:
+    """'Rua X, 10 - Jardim, Campinas - SP, 13050-913' -> 'Campinas/SP'. Sem UF reconhecível: None."""
+    if not isinstance(endereco, str):
+        return None
+    achados = list(RE_LOCAL.finditer(endereco.upper()))
+    if not achados:
+        # sem UF: fica o último trecho do endereço, se parecer nome de cidade ("..., Barueri")
+        pedacos = [p.strip(" .") for p in re.split(r",| - | – ", endereco) if p.strip(" .")]
+        if len(pedacos) < 2:
+            return None
+        ult = pedacos[-1]
+        if (len(ult) < 3 or len(ult) > 40 or re.search(r"\d", ult) or ult.upper() in NAO_LOCAL
+                or RE_LOGRADOURO.match(ult)):
+            return None
+        return _titulo(re.sub(r"^cidade de ", "", ult, flags=re.I))
+    m = achados[-1]
+    cidade = re.split(r"[,\-–]", endereco[m.start(1):m.end(1)])[-1].strip(" .'")
+    if len(cidade) < 3 or cidade.upper() in NAO_LOCAL or re.search(r"\d", cidade):
+        return m.group(2)
+    return f"{_titulo(cidade)}/{m.group(2)}"
+
+
+def participacao(nome, outras) -> float | None:
+    """Fatia do fundo no imóvel, quando o administrador a escreve (no nome ou nas características)."""
+    for txt, precisa_palavra in ((nome, False), (outras, True)):
+        if not isinstance(txt, str):
+            continue
+        m = RE_PART.search(txt)
+        if m and (not precisa_palavra or RE_PART_TXT.search(txt)):
+            v = float(m.group(1).replace(",", "."))
+            if 0 < v <= 100:
+                return v
+    return None
+
+
+def detalhar(partes: dict[str, pd.DataFrame], cnpj_raiz: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Lista de imóveis (último trimestre de cada fundo) e setores dos inquilinos (% da receita do fundo)."""
+    im = partes["imovel"].copy()
+    im["raiz"] = im["CNPJ_Fundo_Classe"].map(cnpj_raiz)
+    im = im.dropna(subset=["raiz"])
+    im = im[im["Data_Referencia"] == im.groupby("raiz")["Data_Referencia"].transform("max")]
+    # quando o fundo tem dois CNPJs (fundo e classe), fica o que informou mais imóveis
+    n = im.groupby(["raiz", "CNPJ_Fundo_Classe"]).size().rename("_n").reset_index()
+    n = n.sort_values("_n").drop_duplicates("raiz", keep="last")
+    im = im.merge(n[["raiz", "CNPJ_Fundo_Classe"]], on=["raiz", "CNPJ_Fundo_Classe"])
+    im["_v"] = pd.to_numeric(im["Versao"], errors="coerce")
+    im = im[im["_v"] == im.groupby("raiz")["_v"].transform("max")]
+    im = im.sort_values("_v").drop_duplicates(["raiz", "Nome_Imovel", "Endereco", "Classe"], keep="last")
+    for c in ("Percentual_Vacancia", "Percentual_Receitas_FII", "Area"):
+        im[c] = pd.to_numeric(im[c], errors="coerce")
+    imoveis = pd.DataFrame({
+        "raiz": im["raiz"], "data": im["Data_Referencia"],
+        "nome": im["Nome_Imovel"].str.strip(),
+        "local": im["Endereco"].map(local_resumido),
+        "classe": im["Classe"].str.replace("Imóveis para ", "", regex=False),
+        "area": im["Area"],
+        "receita": im["Percentual_Receitas_FII"] * 100,
+        "vacancia": im["Percentual_Vacancia"] * 100,
+        "participacao": [participacao(a, b) for a, b in zip(im["Nome_Imovel"], im["Outras_Caracteristicas_Relevantes"])],
+    }).sort_values(["raiz", "receita", "area"], ascending=[True, False, False])
+
+    iq = partes["inquilino"].copy()
+    iq["raiz"] = iq["CNPJ_Fundo_Classe"].map(cnpj_raiz)
+    iq = iq.merge(im[["raiz", "CNPJ_Fundo_Classe", "Data_Referencia"]].drop_duplicates(), on=["raiz", "CNPJ_Fundo_Classe", "Data_Referencia"])
+    iq["_v"] = pd.to_numeric(iq["Versao"], errors="coerce")
+    iq = iq[iq["_v"] == iq.groupby("raiz")["_v"].transform("max")]
+    iq["setor"] = (iq["Setor_Atuacao"].fillna("").str.replace(r"Setor(\d+|N)$", "", regex=True)
+                   .str.strip(' "').str.replace(r"\s+", " ", regex=True))
+    iq = iq[~iq["setor"].str.match(SETOR_LIXO) & iq["setor"].ne("")]
+    iq["setor"] = iq["setor"].str[0].str.upper() + iq["setor"].str[1:]
+    iq["pct"] = pd.to_numeric(iq["Percentual_Receitas_FII"], errors="coerce") * 100
+    setores = (iq.groupby(["raiz", iq["setor"].str.lower()]).agg(setor=("setor", "first"), pct=("pct", "sum"))
+               .reset_index(level=1, drop=True).reset_index())
+    setores = setores[setores["pct"] > 0.05].sort_values(["raiz", "pct"], ascending=[True, False])
+    return imoveis.reset_index(drop=True), setores.reset_index(drop=True)
+
+
+def baixar(cnpj_raiz: pd.Series, anos: int = ANOS, hoje: date | None = None, detalhe: bool = False):
     hoje = hoje or date.today()
     junto: dict[str, list] = {}
     for ano in range(hoje.year - anos + 1, hoje.year + 1):
@@ -109,4 +204,5 @@ def baixar(cnpj_raiz: pd.Series, anos: int = ANOS, hoje: date | None = None) -> 
     mapa = pd.concat([cnpj_raiz, extra])
     mapa = mapa[~mapa.index.duplicated()]
     desde = date(hoje.year - 3, hoje.month, 1).isoformat()
-    return agregar(partes, mapa, desde)
+    a = agregar(partes, mapa, desde)
+    return (a, *detalhar(partes, mapa)) if detalhe else a
